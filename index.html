@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RouterLab — AI Model Router, Optimizer &amp; Price Lab</title>
+  <meta name="theme-color" content="#e9ecff" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('routerlab_theme');
+        if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        if (t === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <!-- Favicon SVG inline (nessun file esterno richiesto su GitHub Pages) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff5a26'/%3E%3Cstop offset='100%25' stop-color='%23ff8a4c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 12L17 36h13l-2 16 19-24H34l2-16z' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff5a26'/%3E%3Cstop offset='100%25' stop-color='%23ff8a4c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 12L17 36h13l-2 16 19-24H34l2-16z' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="assets/app.css?v=20261223p" />
+</head>
+<body class="min-h-screen flex flex-col font-sans text-[#14151a] selection:bg-[#14151a]/5 selection:text-[#14151a]">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 border-b border-black/[0.07] bg-[#e9ecff]/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#14151a] to-[#14151a] flex items-center justify-center shadow-lg shadow-black/10">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-base tracking-tight text-[#14151a]">Router<span class="text-[#0b8a5c]">Lab</span></div>
+          <div class="text-[10.5px] text-[#666a7c]">Il modello giusto per ogni richiesta</div>
+        </div>
+      </div>
+
+      <!-- Pill Navigation -->
+      <nav class="flex items-center gap-1 p-1 rounded-full bg-white border border-black/[0.07] overflow-x-auto max-w-full">
+        <button data-tab="dashboard" class="tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-[#14151a] text-white shadow-sm">
+          Consiglio
+        </button>
+        <button data-tab="guide" class="tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-[#666a7c] hover:text-[#14151a]">
+          Guida
+        </button>
+        <button data-tab="pricing" class="tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-[#666a7c] hover:text-[#14151a]">
+          Costi
+        </button>
+        <button data-tab="study" class="tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-[#666a7c] hover:text-[#14151a]">
+          Quiz
+        </button>
+        <button data-tab="archive" class="tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-[#666a7c] hover:text-[#14151a]">
+          Archivio
+        </button>
+      </nav>
+
+      <!-- Stato API -->
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle-btn" type="button" aria-label="Passa al tema scuro" aria-pressed="false" title="Tema chiaro / scuro" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white hover:bg-[#eef0fb] border border-black/[0.07] text-[#2a2c36] transition-colors">
+          <svg id="theme-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button id="open-api-modal-btn" type="button" aria-label="Impostazioni API" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white hover:bg-[#eef0fb] border border-black/[0.07] text-xs font-medium text-[#2a2c36] transition-colors">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-[#10d990]"></span>
+          <span id="api-btn-label" class="hidden sm:inline">API: Gemini</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-5">
+
+      <!-- 2. AREA LAVORO 50% / 50%: PROMPT UTENTE (SX) | CARTELLA OUTPUT (DX) -->
+      <div id="work-area" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+        <!-- Colonna SX: Prompt Originale -->
+        <div class="card p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-[#14151a]">Che cosa ti serve?</h2>
+              <span id="token-badge" class="hidden sm:inline-block whitespace-nowrap font-mono text-[10.5px] px-2 py-0.5 rounded-full bg-black/[0.05] text-[#3d4050] border border-black/[0.07]">0 tok</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+            <button id="open-library-btn" type="button" class="text-xs font-semibold text-[#0b8a5c] hover:underline">Modelli pronti</button>
+            <button id="dictate-btn" type="button" aria-pressed="false" title="La voce viene elaborata dal browser (in Chrome da Google)" class="hidden text-xs font-semibold text-[#0b8a5c] hover:underline">Detta</button>
+            <button id="clear-prompt-btn" type="button" class="text-xs text-[#666a7c] hover:text-[#14151a] transition-colors">Pulisci</button>
+            </div>
+          </div>
+
+          <div id="mode-chips" role="group" aria-label="Che cosa vuoi creare" class="flex flex-wrap gap-1.5"></div>
+
+          <textarea
+            id="prompt-input"
+            rows="6"
+            placeholder="Scrivi o incolla qui il tuo prompt...&#10;&#10;Es. Crea un'app per gestire le spese di casa"
+            class="flex-1 w-full min-h-[150px] rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] focus:ring-1 focus:ring-[#14151a]/20 outline-none p-3.5 text-sm text-[#14151a] placeholder-zinc-400 resize-y leading-relaxed"
+          ></textarea>
+
+          <div id="understanding" class="hidden flex flex-wrap items-center gap-2 text-xs rounded-xl px-3 py-2 bg-[#f4f5fc] border border-black/[0.07]">
+            <label id="understanding-label" for="category-select" class="font-semibold text-[#3d4050]">Ho capito:</label>
+            <select id="category-select" class="bg-white border border-black/[0.07] rounded-lg px-2 py-1.5 text-xs font-semibold text-[#14151a]"></select>
+            <span id="understanding-note" class="text-[#666a7c]"></span>
+          </div>
+
+          <div id="input-fill"></div>
+          <div id="request-check"></div>
+
+          <div id="mode-options" class="hidden rounded-xl px-3 py-3 bg-[#f4f5fc] border border-black/[0.07]"></div>
+
+          <div id="style-box" class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-[#3d4050]">Prompt:</span>
+              <div id="style-freedom" role="group" aria-label="Quanto posso cambiare" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <p id="style-hint" class="text-xs text-[#666a7c]"></p>
+            <button id="toggle-style-btn" type="button" aria-expanded="false" aria-controls="style-panel" class="text-xs font-semibold text-[#0b8a5c] hover:underline text-left">Regole, lunghezza e altro <span aria-hidden="true">▾</span> <span id="style-summary" class="font-normal text-[#666a7c]"></span></button>
+            <div id="style-panel" class="collapsed space-y-4 rounded-xl border border-black/[0.07] p-3.5">
+              <div id="style-options" class="space-y-4"></div>
+              <button id="open-profiles-btn" type="button" class="text-xs font-semibold text-[#0b8a5c] hover:underline">Salva tutto come profilo ★</button>
+        <!-- Informazioni facoltative -->
+        <div id="optional-fields-panel" class="pt-3 border-t border-black/[0.07] grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="opt-audience" class="block text-[11px] font-medium text-[#666a7c] mb-1">Pubblico / Destinatario</label>
+            <input id="opt-audience" type="text" placeholder="Es. team tecnico, cliente finale..." class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] outline-none px-3 py-2 text-xs text-[#14151a] placeholder-zinc-400" />
+          </div>
+          <div>
+            <label for="opt-tone" class="block text-[11px] font-medium text-[#666a7c] mb-1">Tono / Stile</label>
+            <input id="opt-tone" type="text" placeholder="Es. diretto, formale, tecnico..." class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] outline-none px-3 py-2 text-xs text-[#14151a] placeholder-zinc-400" />
+          </div>
+          <div>
+            <label for="opt-constraints" class="block text-[11px] font-medium text-[#666a7c] mb-1">Vincoli / Formato extra</label>
+            <input id="opt-constraints" type="text" placeholder="Es. tabella, max 200 parole..." class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] outline-none px-3 py-2 text-xs text-[#14151a] placeholder-zinc-400" />
+          </div>
+          <div>
+            <label for="opt-stack" class="block text-[11px] font-medium text-[#666a7c] mb-1">Stack / Lingua / Test</label>
+            <input id="opt-stack" type="text" placeholder="Es. Python 3.12, pytest..." class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] outline-none px-3 py-2 text-xs text-[#14151a] placeholder-zinc-400" />
+          </div>
+        </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="save-archive-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-xs font-medium text-[#2a2c36] transition-colors">
+              Salva
+            </button>
+            <button id="btn-optimize-api" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#14151a] hover:bg-[#2b2d38] active:scale-[0.99] text-sm font-semibold text-white shadow-lg shadow-black/10 transition-all disabled:opacity-60">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+              </svg>
+              <span id="btn-optimize-text">Migliora il prompt</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Colonna DX: la risposta, subito accanto alla richiesta -->
+        <div class="flex flex-col gap-4 min-w-0">
+        <div id="empty-state" class="card answer-empty p-6 flex items-center justify-center text-center text-sm text-[#666a7c]"></div>
+        <div id="hero-model-card" class="hidden card answer-card p-5 sm:p-6 flex flex-col gap-5"></div>
+        <!-- Colonna DX: Cartella Output (Prompt Ottimizzato) -->
+        <div id="output-card" class="card p-4 sm:p-5 flex-1 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-[#14151a]">Prompt migliorato</h2>
+              <div class="inline-flex bg-[#f4f5fc] p-0.5 rounded-full border border-black/[0.07] text-[11px]">
+                <button type="button" data-out-tab="optimized" class="out-tab-btn px-2.5 py-1 rounded-full bg-[#14151a] text-white font-semibold transition-all">Prompt</button>
+                <button type="button" data-out-tab="diff" class="out-tab-btn px-2.5 py-1 rounded-full text-[#666a7c] hover:text-[#14151a] transition-all">Modifiche</button>
+                <button type="button" data-out-tab="verify" class="out-tab-btn px-2.5 py-1 rounded-full text-[#666a7c] hover:text-[#14151a] transition-all">Da controllare</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="edit-output-btn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-[11px] font-medium text-[#2a2c36] transition-colors">Modifica</button>
+              <button id="share-output-btn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-[11px] font-medium text-[#2a2c36] transition-colors">Condividi</button>
+              <button id="copy-output-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-[11px] font-medium text-[#2a2c36] transition-colors">Copia</button>
+            </div>
+          </div>
+
+          <div id="output-box" class="flex-1 min-h-[210px] max-h-[340px] overflow-y-auto rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3.5 text-sm text-[#2a2c36] leading-relaxed">
+            <!-- Popolato via JS -->
+          </div>
+
+          <div id="output-fill"></div>
+          <div id="output-tools" class="space-y-2.5"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#666a7c]">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span id="output-meta" class="truncate">Target attuale: —</span>
+              <span id="output-length-badge" class="hidden font-mono text-[10px] px-2 py-0.5 rounded-full bg-black/[0.05] text-[#3d4050] border border-black/[0.07]"></span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="quick-eval-toggle-btn" type="button" class="hidden text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-[#14151a]/5 hover:bg-[#14151a]/5 text-[#c2410c] border border-[#14151a]/30 transition-colors">
+                Valuta Ottimizzato
+              </button>
+              <span id="api-mode-mini" class="font-mono text-[#0b8a5c]">API gestita</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- 1. PANNELLO SUPERIORE: CONTROLLI & ESCLUSIONE ABBONAMENTI -->
+      <button id="toggle-controls-btn" type="button" aria-expanded="false" aria-controls="controls-panel" class="w-full card px-5 py-3.5 text-sm font-semibold text-[#14151a] text-left"><span>Opzioni e abbonamenti</span> <span id="options-summary" class="font-normal text-[#666a7c]"></span> <span aria-hidden="true">▾</span></button>
+      <div id="controls-panel" class="collapsed card p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <!-- Priorità -->
+          <div class="lg:col-span-5 flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#666a7c] mr-1">Priorità</span>
+            <button type="button" data-priority="balanced" class="priority-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#14151a] text-white transition-all">Bilanciato</button>
+            <button type="button" data-priority="savings" class="priority-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0f1fa] text-[#666a7c] hover:text-[#14151a] border border-black/[0.07] transition-all">Risparmio</button>
+            <button type="button" data-priority="quality" class="priority-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0f1fa] text-[#666a7c] hover:text-[#14151a] border border-black/[0.07] transition-all">Max Qualità</button>
+            <button type="button" data-priority="speed" class="priority-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0f1fa] text-[#666a7c] hover:text-[#14151a] border border-black/[0.07] transition-all">Velocità</button>
+          </div>
+
+          <!-- Opzioni task + Multi-Agente -->
+          <div class="lg:col-span-7 flex flex-wrap items-center lg:justify-end gap-3 text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-full bg-[#f0f1fa] border border-black/[0.07] hover:border-black/10">
+              <input id="allow-error-chk" type="checkbox" class="accent-[#0b8a5c] w-3.5 h-3.5" />
+              <span class="text-[#2a2c36]">Basta una bozza</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-full bg-[#f0f1fa] border border-black/[0.07] hover:border-black/10">
+              <input id="large-ctx-chk" type="checkbox" class="accent-[#0b8a5c] w-3.5 h-3.5" />
+              <span class="text-[#2a2c36]">Documenti lunghissimi</span>
+            </label>
+            <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#f0f1fa] border border-black/[0.07]">
+              <span class="text-[11px] text-[#666a7c] pl-1">Più agenti:</span>
+              <select id="multi-agent-select" class="bg-transparent text-xs font-semibold text-[#14151a] outline-none pr-1 cursor-pointer">
+                <option value="auto" class="bg-white">Auto</option>
+                <option value="on" class="bg-white">Sempre</option>
+                <option value="off" class="bg-white">Mai</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checkbox esclusione abbonamenti -->
+        <div class="pt-3 border-t border-black/[0.07] flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#666a7c] mr-1">Escludi abbonamenti:</span>
+          <label class="sub-exclude-lbl inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-full bg-[#f0f1fa] border border-black/[0.07] hover:border-[#14151a]/30 transition-colors">
+            <input type="checkbox" value="Perplexity" class="exclude-sub-chk accent-[#14151a] w-3.5 h-3.5" />
+            <span class="text-[#2a2c36]">Perplexity</span>
+          </label>
+          <label class="sub-exclude-lbl inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-full bg-[#f0f1fa] border border-black/[0.07] hover:border-[#14151a]/30 transition-colors">
+            <input type="checkbox" value="Gemini Plus" class="exclude-sub-chk accent-[#14151a] w-3.5 h-3.5" />
+            <span class="text-[#2a2c36]">Gemini Plus</span>
+          </label>
+          <label class="sub-exclude-lbl inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-full bg-[#f0f1fa] border border-black/[0.07] hover:border-[#14151a]/30 transition-colors">
+            <input type="checkbox" value="ChatGPT / Codex" class="exclude-sub-chk accent-[#14151a] w-3.5 h-3.5" />
+            <span class="text-[#2a2c36]">ChatGPT / Codex</span>
+          </label>
+          <label class="sub-exclude-lbl inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-full bg-[#f0f1fa] border border-black/[0.07] hover:border-[#14151a]/30 transition-colors">
+            <input type="checkbox" value="Claude" class="exclude-sub-chk accent-[#14151a] w-3.5 h-3.5" />
+            <span class="text-[#2a2c36]">Claude</span>
+          </label>
+          <label class="sub-exclude-lbl inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-full bg-[#f0f1fa] border border-black/[0.07] hover:border-[#14151a]/30 transition-colors">
+            <input type="checkbox" value="Muse.ai" class="exclude-sub-chk accent-[#14151a] w-3.5 h-3.5" />
+            <span class="text-[#2a2c36]">Muse.ai</span>
+          </label>
+        </div>
+
+      </div>
+
+      <div id="review-area" class="hidden space-y-3">
+        <button id="toggle-review-btn" type="button" aria-expanded="false" aria-controls="review-panel" class="w-full card px-5 py-3.5 text-sm font-semibold text-[#14151a] text-left"><span>Controlla la risposta ricevuta</span> <span class="font-normal text-[#666a7c]">· ha fatto quello che avevi chiesto?</span> <span aria-hidden="true">▾</span></button>
+        <div id="review-panel" class="collapsed card p-4 sm:p-5 space-y-3">
+          <label for="review-input" class="block text-sm text-[#2a2c36]">Incolla qui la risposta dell'AI. La confronto con la tua richiesta e ti preparo il messaggio per farla sistemare.</label>
+          <textarea id="review-input" rows="6" maxlength="30000" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3 text-sm text-[#14151a] leading-relaxed"></textarea>
+          <button id="review-btn" type="button" class="px-4 py-2.5 rounded-xl bg-[#14151a] hover:bg-[#2b2d38] text-xs font-semibold text-white disabled:opacity-60">Controlla la risposta</button>
+          <div id="review-result" role="status" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div id="results-area" class="hidden space-y-5">
+      <!-- 4. LISTA UNIFICATA TOP 6 MODELLI COMPATIBILI (SENZA DOPPIONI) -->
+      <div class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-[#14151a]">Altre scelte possibili</h3>
+              <span id="eval-source-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#10d990]/15 text-[#0b8a5c] border border-[#10d990]/30">
+                Sul prompt originale (senza ottimizzazione)
+              </span>
+            </div>
+            <p class="text-[11px] text-[#666a7c] mt-0.5">Tocca un modello per usarlo al posto di quello consigliato</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-[#f0f1fa] p-0.5 rounded-full border border-black/[0.07] text-[11px]" role="group">
+              <button id="eval-source-orig" type="button" class="px-2.5 py-1 rounded-full bg-[#14151a] text-white font-semibold transition-all">Prompt originale</button>
+              <button id="eval-source-opt" type="button" class="px-2.5 py-1 rounded-full text-[#666a7c] hover:text-[#14151a] transition-all">Ottimizzato</button>
+            </div>
+            <span id="complexity-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#38bdf8]/15 text-[#0369a1] border border-[#38bdf8]/30">Semplice</span>
+            <span id="category-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#10d990]/15 text-[#0b8a5c] border border-[#10d990]/30">Uso generale</span>
+            <span id="available-count-pill" class="hidden font-mono text-[11px] px-2.5 py-1 rounded-full bg-black/[0.05] text-[#3d4050] border border-black/[0.07]">6/12</span>
+          </div>
+        </div>
+
+        <div id="eval-original-summary" class="text-[11px] rounded-xl px-3 py-2 bg-[#f4f5fc] border border-black/[0.07] text-[#3d4050] leading-relaxed flex flex-wrap items-center justify-between gap-2"></div>
+        <div id="eval-compare-note" class="hidden text-[11px] rounded-xl px-3 py-2 bg-[#f4f5fc] border border-black/[0.07] text-[#3d4050] leading-relaxed"></div>
+
+        <div id="top6-unified-list" class="space-y-2.5">
+          <!-- Popolato via JS -->
+        </div>
+      </div>
+
+      <button id="toggle-gauge-btn" type="button" aria-expanded="false" aria-controls="gauge-card" class="w-full card px-5 py-3.5 text-sm font-semibold text-[#14151a] text-left">Come è stato calcolato l'effort <span aria-hidden="true">▾</span></button>
+        <div id="gauge-card" class="collapsed card p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-[#14151a]">Effort consigliato</h3>
+              <p class="text-[11px] text-[#666a7c]">Quanto far ragionare il modello su questa richiesta</p>
+            </div>
+            <span id="gauge-label-badge" class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-[#ffca28]/20 text-[#a86b00]">MEDIUM</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <!-- SVG Gauge Semicircolare -->
+            <div class="relative w-48 shrink-0 flex flex-col items-center">
+              <svg viewBox="0 0 240 130" class="w-full">
+                <!-- Arco Low (Verde) -->
+                <path d="M 28 112 A 92 92 0 0 1 65 38" fill="none" stroke="#10d990" stroke-width="18" stroke-linecap="butt" opacity="0.85" />
+                <!-- Arco Medium (Giallo) -->
+                <path d="M 68 36 A 92 92 0 0 1 120 20" fill="none" stroke="#ffca28" stroke-width="18" stroke-linecap="butt" opacity="0.9" />
+                <!-- Arco High (Arancio) -->
+                <path d="M 123 20 A 92 92 0 0 1 175 38" fill="none" stroke="#ff5a26" stroke-width="18" stroke-linecap="butt" opacity="0.9" />
+                <!-- Arco Max (Viola) -->
+                <path d="M 178 40 A 92 92 0 0 1 212 112" fill="none" stroke="#8b5cf6" stroke-width="18" stroke-linecap="butt" opacity="0.9" />
+                <!-- Ago -->
+                <g id="gauge-needle" transform="rotate(0 120 112)">
+                  <line x1="120" y1="112" x2="120" y2="34" stroke="#14151a" stroke-width="3.5" stroke-linecap="round" />
+                  <circle cx="120" cy="112" r="7" fill="#14151a" />
+                  <circle cx="120" cy="112" r="3" fill="#ffffff" />
+                </g>
+              </svg>
+              <div class="-mt-2 text-center">
+                <span id="gauge-score-num" class="font-mono text-2xl font-extrabold text-[#14151a]">50</span>
+                <span class="text-xs text-[#80849a]">/100</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-black/[0.05] overflow-hidden mt-1.5">
+                <div id="gauge-score-bar" class="h-full rounded-full bg-[#ffca28]" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <!-- Scomposizione fattori -->
+            <div id="gauge-factors" class="flex-1 w-full space-y-1.5 text-[11px]">
+              <!-- Popolato via JS -->
+            </div>
+          </div>
+
+          <!-- 4 contatori rapidi -->
+          <div id="gauge-counters" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <!-- Popolato via JS -->
+          </div>
+
+          <p id="gauge-caption" class="text-[11px] text-[#666a7c] leading-relaxed border-t border-black/[0.07] pt-2.5"></p>
+        </div>
+
+      <!-- 5. ORCHESTRAZIONE MULTI-AGENTE (solo quando supportata nello stesso abbonamento) -->
+      <div id="multi-agent-card" class="hidden card p-5 space-y-3">
+        <!-- Popolato via JS solo per Claude Pro, ChatGPT Go / Codex o Muse.ai -->
+      </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LISTINO & COSTI ==================== -->
+    <section id="tab-pricing" class="tab-panel hidden space-y-5">
+      <!-- Provenienza del listino e stato dei piani (compilato da js/ui.js) -->
+      <div id="pricing-meta" class="card p-4 space-y-3"></div>
+      <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="platform-filters">
+          <button type="button" data-platform="all" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#14151a] text-white transition-all">Tutti (14)</button>
+          <button type="button" data-platform="Perplexity" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0f1fa] text-[#666a7c] border border-black/[0.07] hover:text-[#14151a] transition-all">Perplexity</button>
+          <button type="button" data-platform="Gemini Plus" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0f1fa] text-[#666a7c] border border-black/[0.07] hover:text-[#14151a] transition-all">Gemini Plus</button>
+          <button type="button" data-platform="ChatGPT / Codex" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0f1fa] text-[#666a7c] border border-black/[0.07] hover:text-[#14151a] transition-all">ChatGPT / Codex</button>
+          <button type="button" data-platform="Claude" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0f1fa] text-[#666a7c] border border-black/[0.07] hover:text-[#14151a] transition-all">Claude</button>
+          <button type="button" data-platform="Muse.ai" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0f1fa] text-[#666a7c] border border-black/[0.07] hover:text-[#14151a] transition-all">Muse.ai</button>
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs">
+          <input id="reasoning-only-toggle" type="checkbox" class="accent-[#0b8a5c] w-3.5 h-3.5" />
+          <span class="text-[#3d4050]">Solo Ragionamento</span>
+        </label>
+      </div>
+
+      <!-- Tabella -->
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-black/[0.07] bg-[#f4f5fc] text-[11px] uppercase tracking-wider text-[#666a7c]">
+                <th class="py-3 px-4 font-semibold">Modello</th>
+                <th data-sort="intelligence" class="sort-th py-3 px-3 font-semibold text-right cursor-pointer hover:text-[#14151a] whitespace-nowrap">AA v5.1 <span class="sort-indicator text-[#0b8a5c]">↓</span></th>
+                <th data-sort="input" class="sort-th py-3 px-3 font-semibold text-right cursor-pointer hover:text-[#14151a] whitespace-nowrap">In $/1M <span class="sort-indicator text-[#9a9eb0]">↕</span></th>
+                <th data-sort="cache" class="sort-th py-3 px-3 font-semibold text-right cursor-pointer hover:text-[#14151a] whitespace-nowrap">Cache <span class="sort-indicator text-[#9a9eb0]">↕</span></th>
+                <th data-sort="output" class="sort-th py-3 px-3 font-semibold text-right cursor-pointer hover:text-[#14151a] whitespace-nowrap">Out $/1M <span class="sort-indicator text-[#9a9eb0]">↕</span></th>
+                <th data-sort="costPerTask" class="sort-th py-3 px-3 font-semibold text-right cursor-pointer hover:text-[#14151a] whitespace-nowrap">Costo bench. AA <span class="sort-indicator text-[#9a9eb0]">↕</span></th>
+                <th data-sort="hallucinationPct" class="sort-th py-3 px-3 font-semibold text-right cursor-pointer hover:text-[#14151a] whitespace-nowrap">Alluc. % <span class="sort-indicator text-[#9a9eb0]">↕</span></th>
+                <th class="py-3 px-4 font-semibold hidden lg:table-cell">Note</th>
+              </tr>
+            </thead>
+            <tbody id="pricing-table-body" class="divide-y divide-black/[0.06]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Grafico + Simulatore -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#14151a]">Confronto visivo</h3>
+            <div class="flex flex-wrap gap-1.5" id="chart-metric-group">
+              <button type="button" data-metric="output" class="metric-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#14151a] text-white">Out $/1M</button>
+              <button type="button" data-metric="costPerTask" class="metric-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#f0f1fa] text-[#666a7c] hover:text-[#14151a]">Costo/task</button>
+              <button type="button" data-metric="intelligence" class="metric-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#f0f1fa] text-[#666a7c] hover:text-[#14151a]">AA v5.1</button>
+              <button type="button" data-metric="hallucinationPct" class="metric-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#f0f1fa] text-[#666a7c] hover:text-[#14151a]">Alluc. %</button>
+            </div>
+          </div>
+          <div id="chart-container" class="space-y-2.5"></div>
+        </div>
+
+        <div class="lg:col-span-5 card p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-[#14151a]">Simulatore Costo API Mensile</h3>
+            <p class="text-[11px] text-[#666a7c]">Calcola la spesa stimata in base ai tuoi volumi</p>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label for="calc-model" class="block text-[#666a7c] mb-1">Modello</label>
+              <select id="calc-model" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 text-[#14151a] outline-none"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="calc-runs" class="block text-[#666a7c] mb-1">Prompt / mese</label>
+                <input id="calc-runs" type="number" min="1" value="100" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+              </div>
+              <div>
+                <label for="calc-cache" class="block text-[#666a7c] mb-1">Cache hit (%)</label>
+                <input id="calc-cache" type="number" min="0" max="100" value="30" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="calc-in" class="block text-[#666a7c] mb-1">Input medio (tok)</label>
+                <input id="calc-in" type="number" min="100" step="100" value="4000" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+              </div>
+              <div>
+                <label for="calc-out" class="block text-[#666a7c] mb-1">Output medio (tok)</label>
+                <input id="calc-out" type="number" min="100" step="100" value="1500" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+              </div>
+            </div>
+            <div id="calc-result" class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-4 flex items-center justify-between"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FLASHCARD & QUIZ ==================== -->
+    <section id="tab-guide" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-4 card p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-[#14151a]">Impara a scrivere i prompt</h2>
+            <p class="text-xs text-[#666a7c] mt-0.5">Lezioni brevi, ognuna con una prova. Puoi saltare dove vuoi.</p>
+          </div>
+          <div id="guide-progress"></div>
+          <select id="guide-select" aria-label="Scegli la lezione" class="lg:hidden w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2.5 text-sm text-[#14151a]"></select>
+          <nav id="guide-map" aria-label="Lezioni" class="hidden lg:block space-y-3"></nav>
+        </div>
+        <article id="guide-lesson" class="lg:col-span-8 card p-4 sm:p-6 space-y-5"></article>
+      </div>
+    </section>
+
+    <section id="tab-study" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Flashcard -->
+        <div class="lg:col-span-6 card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-[#14151a]">Flashcard Modelli &amp; Prezzi</h2>
+              <p class="text-[11px] text-[#666a7c]">Clicca la carta per girarla • Frecce ← / → da tastiera</p>
+            </div>
+            <span id="flashcard-counter" class="font-mono text-xs px-2.5 py-1 rounded-full bg-[#f4f5fc] border border-black/[0.07] text-[#3d4050]">1 / 12</span>
+          </div>
+
+          <div class="perspective-1000 h-72 cursor-pointer select-none" id="flashcard-wrapper">
+            <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+              <div class="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-br from-white to-[#eef0ff] border border-black/[0.07] p-6 flex flex-col items-center justify-center text-center gap-3">
+                <span id="fc-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#ffca28]/15 text-[#a86b00] border border-[#ffca28]/30">Solo Ragionamento</span>
+                <h3 id="fc-name" class="text-2xl font-extrabold text-[#14151a] tracking-tight"></h3>
+                <div id="fc-platforms" class="flex flex-wrap justify-center gap-1.5"></div>
+                <p class="text-xs text-[#80849a] mt-3">Clicca per vedere prezzi, Elo e allucinazioni →</p>
+              </div>
+              <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-gradient-to-br from-[#eceafe] to-[#eef0ff] border border-[#8b5cf6]/40 p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between border-b border-black/[0.07] pb-2">
+                  <span id="fc-back-name" class="font-bold text-sm text-[#6d3fd6]"></span>
+                  <span id="fc-back-intel" class="font-mono text-xs px-2 py-0.5 rounded bg-black/[0.07] text-[#14151a]"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 my-2">
+                  <div class="bg-[#f4f5fc] rounded-xl p-2.5 border border-black/[0.07]">
+                    <div class="text-[10px] text-[#666a7c]">Input / 1M</div>
+                    <div id="fc-back-input" class="font-mono text-sm font-bold text-[#14151a]"></div>
+                  </div>
+                  <div class="bg-[#f4f5fc] rounded-xl p-2.5 border border-black/[0.07]">
+                    <div class="text-[10px] text-[#666a7c]">Output / 1M</div>
+                    <div id="fc-back-output" class="font-mono text-sm font-bold text-[#a86b00]"></div>
+                  </div>
+                  <div class="bg-[#f4f5fc] rounded-xl p-2.5 border border-black/[0.07]">
+                    <div class="text-[10px] text-[#666a7c]">Alluc. Omnisc.</div>
+                    <div id="fc-back-halluc" class="font-mono text-sm font-bold text-[#0b8a5c]"></div>
+                  </div>
+                  <div class="bg-[#f4f5fc] rounded-xl p-2.5 border border-black/[0.07]">
+                    <div class="text-[10px] text-[#666a7c]">Costo / task</div>
+                    <div id="fc-back-task" class="font-mono text-sm font-bold text-[#d9480f]"></div>
+                  </div>
+                </div>
+                <p id="fc-back-note" class="text-[11px] text-[#3d4050] leading-relaxed line-clamp-3"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="fc-prev" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-xs font-semibold text-[#14151a]">← Precedente</button>
+            <button id="fc-shuffle" type="button" class="px-4 py-2.5 rounded-xl bg-[#8b5cf6]/20 hover:bg-[#8b5cf6]/30 border border-[#8b5cf6]/35 text-xs font-semibold text-[#6d3fd6]">Mescola</button>
+            <button id="fc-next" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-xs font-semibold text-[#14151a]">Successiva →</button>
+          </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="lg:col-span-6 card p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-[#14151a]">Quiz Prezzi &amp; Routing</h2>
+              <p class="text-[11px] text-[#666a7c]">Allenati su listini e scelte operative reali</p>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-xs">
+              <span id="quiz-score" class="px-2.5 py-1 rounded-full bg-[#10d990]/15 text-[#0b8a5c] border border-[#10d990]/30">0 pt</span>
+              <span id="quiz-streak" class="px-2.5 py-1 rounded-full bg-[#ffca28]/15 text-[#a86b00] border border-[#ffca28]/30">🔥 0</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#f4f5fc] border border-black/[0.07] p-5 space-y-4">
+            <span id="quiz-type-badge" class="inline-block text-[10.5px] font-semibold px-2 py-0.5 rounded bg-black/[0.07] text-[#2a2c36]">Domanda</span>
+            <p id="quiz-question" class="text-sm sm:text-base font-semibold text-[#14151a] leading-relaxed"></p>
+            <div id="quiz-options" class="grid grid-cols-1 gap-2"></div>
+            <div id="quiz-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed border"></div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <button id="quiz-reset-btn" type="button" class="text-xs text-[#80849a] hover:text-[#3d4050]">Azzera punteggio</button>
+            <button id="quiz-next-btn" type="button" class="px-4 py-2 rounded-xl bg-[#14151a] hover:bg-[#2b2d38] text-xs font-semibold text-white">Prossima domanda →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ARCHIVIO ==================== -->
+    <section id="tab-archive" class="tab-panel hidden space-y-4">
+      <div class="card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-[#14151a]">Archivio Prompt</h2>
+            <p class="text-[11px] text-[#666a7c]">Riapri i prompt salvati. «Salva copia» crea un file con archivio e profili, da ripristinare anche su un altro dispositivo.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="archive-search" type="search" placeholder="Cerca nell'archivio..." class="rounded-full bg-[#f4f5fc] border border-black/[0.07] px-3.5 py-1.5 text-xs text-[#14151a] outline-none focus:border-[#14151a]" />
+            <button id="export-json-btn" type="button" class="px-3 py-1.5 rounded-full bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-xs font-medium text-[#2a2c36]">Salva copia</button>
+            <button id="import-json-btn" type="button" class="px-3 py-1.5 rounded-full bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-xs font-medium text-[#2a2c36]">Ripristina</button>
+            <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" aria-label="File da ripristinare" />
+            <button id="clear-archive-btn" type="button" class="px-3 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-medium text-rose-600">Svuota</button>
+          </div>
+        </div>
+        <div id="archive-filters" class="flex flex-wrap gap-1.5"></div>
+        <div id="archive-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-black/[0.07] py-4 px-4 text-center text-[11px] text-[#80849a]">
+    RouterLab • Prezzi API da <span class="font-mono">data/prices.json</span> (aggiornamento automatico) • Piani e accessi da <span class="font-mono">data/plans.json</span> (manuale, con stato di verifica) • Punteggi e benchmark sono stime con fonte indicata nell'app • Ottimizzazione con il provider AI scelto nelle Impostazioni API
+  </footer>
+
+  <!-- ==================== MODALE SCHEDA TECNICA MODELLO ==================== -->
+  <div id="spec-modal" class="hidden fixed inset-0 z-50 bg-[#1b1d33]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card max-w-lg w-full p-5 space-y-4 shadow-2xl border-black/10">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div id="spec-vendor" class="text-[11px] font-semibold uppercase tracking-wider text-[#0b8a5c]"></div>
+          <h3 id="spec-name" class="text-xl font-extrabold text-[#14151a]"></h3>
+        </div>
+        <button id="close-spec-modal" type="button" class="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-[#3d4050] flex items-center justify-center">✕</button>
+      </div>
+      <div id="spec-body" class="space-y-3 text-xs text-[#3d4050] leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE IMPOSTAZIONI API ==================== -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-[#1b1d33]/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="api-title">
+    <div class="card max-w-md w-full p-5 space-y-4 shadow-2xl border-black/10 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 id="api-title" class="text-base font-bold text-[#14151a]">Impostazioni API dell'ottimizzatore</h3>
+          <p class="text-[11px] text-[#666a7c]">Scegli quale AI riscrive il prompt e consiglia il routing, e con quale modello.</p>
+        </div>
+        <button id="close-api-modal" type="button" aria-label="Chiudi" class="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-[#3d4050] flex items-center justify-center">✕</button>
+      </div>
+      <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3 text-xs text-[#3d4050]">
+        <span class="font-semibold text-[#14151a]">Attivo:</span> <span id="api-mode-text"></span>
+      </div>
+      <div class="space-y-1.5">
+        <label for="api-provider" class="block text-xs text-[#666a7c]">Provider</label>
+        <select id="api-provider" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 text-xs text-[#14151a] outline-none"></select>
+      </div>
+      <div class="space-y-1.5">
+        <label for="api-model-input" class="block text-xs text-[#666a7c]">Modello che genera il prompt (scegli dall'elenco o scrivi un nome)</label>
+        <input id="api-model-input" list="api-model-list" type="text" autocomplete="off" spellcheck="false" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] outline-none px-3 py-2 text-xs font-mono text-[#14151a]" />
+        <datalist id="api-model-list"></datalist>
+      </div>
+      <div id="api-url-wrap" class="hidden space-y-1.5">
+        <label for="api-url-input" class="block text-xs text-[#666a7c]">URL dell'endpoint (es. https://api.mistral.ai/v1)</label>
+        <input id="api-url-input" type="url" autocomplete="off" spellcheck="false" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] outline-none px-3 py-2 text-xs font-mono text-[#14151a]" />
+      </div>
+      <div class="space-y-1.5">
+        <label for="api-key-input" class="block text-xs text-[#666a7c]">Chiave API (salvata solo in questo browser)</label>
+        <input id="api-key-input" type="password" autocomplete="off" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] outline-none px-3 py-2 text-xs font-mono text-[#14151a]" />
+      </div>
+      <p id="api-provider-note" class="text-[11px] text-[#666a7c] leading-snug"></p>
+      <p class="text-[11px] text-[#666a7c] leading-snug">Quando premi il pulsante di ottimizzazione, il testo del prompt e i campi opzionali vengono <strong class="text-[#2a2c36]">inviati a <span id="api-privacy-name">Google</span></strong>. Le chiavi restano nel browser (localStorage, in chiaro) e partono solo verso il provider scelto: inseriscile soltanto su un dispositivo e un dominio che controlli. I nomi dei modelli sono suggerimenti, non una garanzia di disponibilità.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="clear-api-key-btn" type="button" class="px-3 py-2 rounded-xl bg-[#f0f1fa] hover:bg-[#e3e6f8] text-xs text-[#3d4050]">Rimuovi chiave</button>
+        <button id="save-api-key-btn" type="button" class="px-4 py-2 rounded-xl bg-[#14151a] hover:bg-[#2b2d38] text-xs font-semibold text-white">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE ARCHIVIO (nome del prompt) ==================== -->
+  <div id="library-modal" class="hidden fixed inset-0 z-50 bg-[#1b1d33]/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Modelli pronti e profili">
+    <div class="card max-w-2xl w-full p-5 space-y-4 shadow-2xl border-black/10 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div id="library-tabs" class="flex flex-wrap gap-1.5"></div>
+        <button id="close-library" type="button" aria-label="Chiudi" class="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-[#3d4050] flex items-center justify-center">✕</button>
+      </div>
+      <div id="library-body" class="space-y-4"></div>
+    </div>
+  </div>
+  <div id="archive-modal" class="hidden fixed inset-0 z-50 bg-[#1b1d33]/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="archive-modal-title">
+    <div class="card max-w-lg w-full p-5 space-y-4 shadow-2xl border-black/10 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="archive-modal-title" class="text-base font-bold text-[#14151a]">Salva in Archivio</h3>
+          <p class="text-[11px] text-[#666a7c]">Il prompt originale viene archiviato com'è, con un nome identificativo.</p>
+        </div>
+        <button id="close-archive-modal" type="button" aria-label="Chiudi" class="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-[#3d4050] flex items-center justify-center">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        <label for="archive-name-input" class="block text-xs text-[#666a7c]">Nome assegnato <span id="archive-nature" class="font-semibold text-[#0b8a5c]"></span></label>
+        <input id="archive-name-input" type="text" maxlength="60" autocomplete="off" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] outline-none px-3 py-2 text-sm text-[#14151a]" />
+        <p class="text-[11px] text-[#80849a]">Proposto in base a natura e contenuto del prompt: puoi modificarlo.</p>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs text-[#666a7c]">Contenuto archiviato (prompt originale)</div>
+        <div id="archive-preview" class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3 text-xs text-[#3d4050] max-h-40 overflow-y-auto whitespace-pre-wrap"></div>
+      </div>
+      <div id="archive-opt-wrap" class="hidden space-y-1.5">
+        <div class="text-xs text-[#666a7c]">Prompt ottimizzato dall'AI (verrà archiviato insieme)</div>
+        <div id="archive-opt-preview" class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3 text-xs text-[#3d4050] max-h-40 overflow-y-auto whitespace-pre-wrap"></div>
+      </div>
+      <p id="archive-error" role="alert" class="hidden text-xs text-rose-600"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="archive-cancel-btn" type="button" class="px-3 py-2 rounded-xl bg-[#f0f1fa] hover:bg-[#e3e6f8] text-xs text-[#3d4050]">Annulla</button>
+        <button id="archive-confirm-btn" type="button" class="px-4 py-2 rounded-xl bg-[#14151a] hover:bg-[#2b2d38] text-xs font-semibold text-white">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE CALIBRAZIONE CONSUMO ==================== -->
+  <div id="calib-modal" class="hidden fixed inset-0 z-50 bg-[#1b1d33]/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="calib-title">
+    <div class="card max-w-2xl w-full p-5 space-y-4 shadow-2xl border-black/10 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="calib-title" class="text-base font-bold text-[#14151a]">Calibra il consumo dell'abbonamento</h3>
+          <p id="calib-plan" class="text-[11px] text-[#666a7c]"></p>
+        </div>
+        <button id="close-calib-modal" type="button" aria-label="Chiudi" class="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-[#3d4050] flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-[#3d4050] leading-relaxed">I provider non pubblicano i limiti numerici dei piani. Per avere una stima <strong class="text-[#14151a]">basata sui tuoi dati</strong>: leggi il contatore d'uso nell'app del provider, esegui un lavoro reale, rileggi il contatore e inserisci qui i token usati (li trovi nel dettaglio della risposta o li stimi dal testo). Più misure registri, più la stima è precisa.</p>
+      <form id="calib-form" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs" autocomplete="off">
+        <div class="col-span-2 sm:col-span-2">
+          <label for="calib-window" class="block text-[#666a7c] mb-1">Contatore</label>
+          <select id="calib-window" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 text-[#14151a] outline-none"></select>
+        </div>
+        <div class="col-span-2 sm:col-span-2">
+          <label for="calib-model" class="block text-[#666a7c] mb-1">Modello usato</label>
+          <select id="calib-model" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 text-[#14151a] outline-none"></select>
+        </div>
+        <div>
+          <label for="calib-in" class="block text-[#666a7c] mb-1">Token in ingresso</label>
+          <input id="calib-in" type="number" min="0" step="100" inputmode="numeric" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+        </div>
+        <div>
+          <label for="calib-out" class="block text-[#666a7c] mb-1">Token in uscita</label>
+          <input id="calib-out" type="number" min="0" step="100" inputmode="numeric" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+        </div>
+        <div>
+          <label for="calib-before" class="block text-[#666a7c] mb-1">Contatore prima (%)</label>
+          <input id="calib-before" type="number" min="0" max="100" step="0.1" inputmode="decimal" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+        </div>
+        <div>
+          <label for="calib-after" class="block text-[#666a7c] mb-1">Contatore dopo (%)</label>
+          <input id="calib-after" type="number" min="0" max="100" step="0.1" inputmode="decimal" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+        </div>
+        <div class="col-span-2 sm:col-span-4">
+          <label for="calib-note" class="block text-[#666a7c] mb-1">Nota (facoltativa)</label>
+          <input id="calib-note" type="text" maxlength="80" placeholder="Es. refactoring di 3 file" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 text-[#14151a] outline-none" />
+        </div>
+        <div class="col-span-2 sm:col-span-4 flex flex-wrap items-center justify-between gap-2">
+          <button id="calib-use-current" type="button" class="px-3 py-2 rounded-xl bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-xs text-[#2a2c36]">Precompila dal prompt corrente</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#14151a] hover:bg-[#2b2d38] text-xs font-semibold text-white">Aggiungi misura</button>
+        </div>
+      </form>
+      <p id="calib-error" role="alert" class="hidden text-xs text-rose-600"></p>
+      <div id="calib-summary" class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3 text-xs text-[#3d4050]"></div>
+      <div id="calib-list" class="space-y-1.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Toast notifiche -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#f0f1fa] border border-[#14151a]/30 text-xs font-medium text-[#14151a] shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2"></div>
+
+
+  <script src="js/data.js?v=20261223p"></script>
+  <script src="js/state.js?v=20261223p"></script>
+  <script src="js/intent.js?v=20261223p"></script>
+  <script src="js/modes.js?v=20261223p"></script>
+  <script src="js/check.js?v=20261223p"></script>
+  <script src="js/promptstyle.js?v=20261223p"></script>
+  <script src="js/core.js?v=20261223p"></script>
+  <script src="js/consumption.js?v=20261223p"></script>
+  <script src="js/library.js?v=20261223p"></script>
+  <script src="js/refine.js?v=20261223p"></script>
+  <script src="js/guide.js?v=20261223p"></script>
+  <script src="js/review.js?v=20261223p"></script>
+  <script src="js/archive.js?v=20261223p"></script>
+  <script src="js/render.js?v=20261223p"></script>
+  <script src="js/providers.js?v=20261223p"></script>
+  <script src="js/gemini.js?v=20261223p"></script>
+  <script src="js/ui.js?v=20261223p"></script>
+  <script src="js/main.js?v=20261223p"></script>
+</body>
+</html>

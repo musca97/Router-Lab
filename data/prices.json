@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-23",
+  "checkedAt": "2026-12-23",
+  "source": {
+    "name": "LiteLLM model_prices_and_context_window.json",
+    "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+    "kind": "listino API pubblico aggregato (non ufficiale del produttore)"
+  },
+  "models": {
+    "gpt-6.3-astra-max": {
+      "sourceKey": "gpt-6.3-astra",
+      "input": 8,
+      "cache": 0.4,
+      "output": 40,
+      "tiers": [
+        {
+          "aboveTokens": 272000,
+          "cache": 0.8,
+          "input": 16,
+          "output": 60
+        }
+      ],
+      "contextTokens": 922000
+    },
+    "gemini-4-neon": {
+      "sourceKey": "gemini/gemini-4-neon",
+      "input": 3,
+      "cache": 0.15,
+      "output": 15,
+      "tiers": [],
+      "contextTokens": 1048576
+    },
+    "gemini-helium": {
+      "sourceKey": "gemini/gemini-helium",
+      "input": 1.5,
+      "cache": 0.075,
+      "output": 7.5,
+      "tiers": [],
+      "contextTokens": 1048576
+    },
+    "gpt-6.2-sol": {
+      "sourceKey": "gpt-6.2-sol",
+      "input": 2,
+      "cache": 0.1,
+      "output": 10,
+      "tiers": [
+        {
+          "aboveTokens": 272000,
+          "cache": 0.2,
+          "input": 4,
+          "output": 15
+        }
+      ],
+      "contextTokens": 922000
+    },
+    "claude-opus-5.6": {
+      "sourceKey": "claude-opus-5-6",
+      "input": 4,
+      "cache": 0.2,
+      "output": 20,
+      "tiers": [],
+      "contextTokens": 1000000
+    },
+    "claude-sonnet-5.6": {
+      "sourceKey": "claude-sonnet-5-6",
+      "input": 2,
+      "cache": 0.1,
+      "output": 10,
+      "tiers": [],
+      "contextTokens": 1000000
+    },
+    "claude-sonnet-5.5": {
+      "sourceKey": "claude-sonnet-5-5",
+      "input": 2,
+      "cache": 0.1,
+      "output": 10,
+      "tiers": [],
+      "contextTokens": 1000000
+    },
+    "claude-haiku-5.5": {
+      "sourceKey": "claude-haiku-5-5",
+      "input": 0.1,
+      "cache": 0.01,
+      "output": 0.5,
+      "tiers": [
+        {
+          "aboveTokens": 100000,
+          "input": 0.5,
+          "output": 2.5,
+          "cache": 0.05
+        }
+      ],
+      "contextTokens": 1000000
+    },
+    "kimi-k3-rag": {
+      "sourceKey": "moonshot/kimi-k3",
+      "input": 3,
+      "cache": 0.3,
+      "output": 15,
+      "tiers": [],
+      "contextTokens": 1048576
+    },
+    "glm-5.3-rag": {
+      "sourceKey": "zai/glm-5.3",
+      "input": 1.4,
+      "cache": 0.26,
+      "output": 4.4,
+      "tiers": [],
+      "contextTokens": 1000000
+    },
+    "grok-4.7": {
+      "sourceKey": "xai/grok-4.7",
+      "input": 2,
+      "cache": 0.5,
+      "output": 6,
+      "tiers": [
+        {
+          "aboveTokens": 200000,
+          "cache": 1,
+          "input": 4,
+          "output": 12
+        }
+      ],
+      "contextTokens": 500000
+    },
+    "gpt-6-luna": {
+      "sourceKey": "gpt-6-luna",
+      "input": 0.1,
+      "cache": 0.01,
+      "output": 0.5,
+      "tiers": [
+        {
+          "aboveTokens": 272000,
+          "cache": 0.02,
+          "input": 0.2,
+          "output": 0.75
+        }
+      ],
+      "contextTokens": 922000
+    },
+    "nemotron-3.5-super-vl": {
+      "sourceKey": "deepinfra/nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+      "input": 0.15,
+      "cache": 0.02,
+      "output": 0.5,
+      "tiers": [],
+      "contextTokens": 262144
+    },
+    "muse-spark-1.3": {
+      "sourceKey": "meta/muse-spark-1.3",
+      "input": 1.25,
+      "cache": 0.15,
+      "output": 4.25,
+      "tiers": [],
+      "contextTokens": 1048576
+    }
+  }
+}
