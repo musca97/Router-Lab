@@ -20,9 +20,9 @@ function normalizeText(text) {
 }
 
 const RX = (() => {
-  const w = s => new RegExp('(?<![a-z0-9])(?:' + s + ')(?![a-z0-9])');
+  const w = s => new RegExp('(?:^|[^a-z0-9])(?:' + s + ')(?![a-z0-9])');
   // azione seguita dall'oggetto entro poche parole (stessa frase)
-  const act = (verbs, objs, gap = 6) => new RegExp('(?<![a-z0-9])(?:' + verbs + ")(?![a-z0-9])(?:[ '\"]+[^ .;:!?\\n]+){0," + gap + "}?[ '\"]+(?:" + objs + ')(?![a-z0-9])');
+  const act = (verbs, objs, gap = 6) => new RegExp('(?:^|[^a-z0-9])(?:' + verbs + ")(?![a-z0-9])(?:[ '\"]+[^ .;:!?\\n]+){0," + gap + "}?[ '\"]+(?:" + objs + ')(?![a-z0-9])');
   const BUILD = "crea(?:re|mi|ndo)?|fa(?:re|mmi|cciamo)|fai|voglio|vorrei|mi serve|serve|ho bisogno di|realizza(?:re|mi)?|sviluppa(?:re|mi)?|costrui(?:sci|re|scimi)|progetta(?:re|mi)?|programma(?:re|mi)|scrivi(?:mi)?|scrivere|genera(?:re|mi)?|prepara(?:mi|re)?|build|create|make|develop";
   const MODIFY = "modifica(?:re)?|miglior(?:a|are)|rifa(?:i|re)|sistema(?:re)?|aggiungi|aggiungere|aggiorna(?:re)?|ridisegna(?:re)?|ristruttura(?:re)?|continua(?:re)?|completa(?:re)?|correggi|correggere|ripara(?:re)?|trasforma(?:re)?|improve|update|fix";
   const SOFT = "app|web ?app|webapp|sito|siti|sito web|website|pagina web|landing(?: page)?|e-?commerce|gestionale|software|programma|programmino|videogioco|gioco|game|dashboard|estensione|plugin|bot|chatbot|portale|piattaforma|backend|frontend|api rest";
@@ -71,7 +71,7 @@ const RULES = (() => {
     liveFacts: w("(?:quali|che) (?:bandi|concorsi|corsi|eventi|mostre)(?: [^ .?!]+){0,3} (?:ci sono|aperti|disponibili)|quanto dura il (?:volo|viaggio)|quando (?:gioca|esce|inizia|comincia|apre|chiude)|novita|ultim[ei] (?:novita|aggiornament[oi]|versione)|confronta(?: [^ .?!]+){1,2} (?:e|con) [a-z0-9]+|stasera|a che ora|orario|ultimo treno|prossimo (?:treno|volo|autobus)|al cinema|in tv|chi e (?:il|la|l')(?: [^ .?!]+){0,2} (?:presidente|ministr[oa]|sindaco|papa|allenatore|campione)|quanto (?:guadagna|si guadagna|vale|consuma)|stipendio (?:medio|di)|(?:mi consigli|dove|consigliami)(?: [^ .?!]+){0,4} (?:mangiare|dormire|ristorante|pizzeria|hotel|albergo|comprare|andare)|uscit[ao] (?:di|del|della)|meteo|che tempo (?:fa|fara)|previsioni|ha vinto|hanno vinto|risultat[oi] (?:di|della|del|delle)|classifica di serie|orari[oi]|quanto costa(?:no)?|prezz[oi] (?:di|del|della|attual[ei])|dove (?:posso )?comprare|migliori? [a-z]+ (?:del|da comprare)|vicino a me|e aperto|in offerta|tariff[ae]|quotazione|cambio euro|(?:quale|che) (?:modello|marca)(?: [^ .?!]+){0,4} (?:consigli|comprare|scegliere|conviene)"),
     norms: w("detrazion[ei]|detrarre|detraibil[ei]|agevolazion[ei]|incentiv[oi]|irpef|iva|imposte|tasse|fiscal[ei]|bonus|normativ[ae]|decreto|legge|le leggi|gdpr|scadenz[ae]|requisiti"),
     search: w("cerca(?:re|mi)?|ricerca(?:re)? (?:su|sul|sulla|web|online)|fai una ricerca|fonti|fact-?check|sul web|cerca online|confronta (?:due|tre|i|le|prezzi|fornitori|offerte)"),
-    year: /(?<![0-9])20[2-3][0-9](?![0-9])/,
+    year: /(?:^|[^0-9])20[2-3][0-9](?![0-9])/,
     social: w("instagram|facebook|threads|tiktok|linkedin|post social|social post|pubblica (?:su|un)|hashtag|didascalia|caption"),
     write: w("scriv[a-z]*|email|articolo|letter[ae]|traduci|tradurre|traduzione|riassumi|riassunto|correggi|riscrivi|racconto|storia per|inventa|poesia|slogan|post|messaggio|discorso|comunicato|relazione|report|curriculum|cv|sceneggiatura|copione|testo|rispondere|rispondi a|recensione|presentazione|slide|biglietto di auguri|auguri|idee per"),
     makeDoc: act(BUILD + '|scrivi|prepara(?:mi)?|compila', 'documento|relazione|preventivo|contratto|lettera|modulo|presentazione|powerpoint|slide|pdf|word|curriculum|verbale|fattura', 3),
@@ -179,7 +179,7 @@ function promptKind(t, category) {
   if (['Documenti & PDF', 'Scrittura & Strategia', 'Uso generale'].includes(category) && RULES.makeDoc.test(t)) return 'creadoc';
   if (RULES.song.test(t)) return 'canzone';
   if (category === 'Automazioni') return 'automazione';
-  if (category === 'Creazione immagini & video') return new RegExp('(?<![a-z])(?:' + RX.MOVIE + '|sora|veo|kling|runway|seedance|google flow)(?![a-z])').test(t) ? 'video' : 'immagine';
+  if (category === 'Creazione immagini & video') return new RegExp('(?:^|[^a-z])(?:' + RX.MOVIE + '|sora|veo|kling|runway|seedance|google flow)(?![a-z])').test(t) ? 'video' : 'immagine';
   if (category === 'Architettura & Repo') return 'app';
   if (category === 'Coding & Debug') return 'codice';
   if (category === 'Dati & JSON') return 'dati';

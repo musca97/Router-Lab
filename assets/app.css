@@ -107,8 +107,8 @@ html.dark select option,html.dark select optgroup{background-color:#1a1b1f;color
 
 #output-box { min-height: 110px !important; }
 
-/* Nessun testo sotto i 12px */
-[class*="text-[9"], [class*="text-[10"], [class*="text-[11"] { font-size: 12px !important; }
+/* Nessun testo sotto i 13px */
+[class*="text-[9"], [class*="text-[10"], [class*="text-[11"] { font-size: 13px !important; }
 
 @media (max-width: 767px) {
   main, .card, .grid > * { min-width: 0; }
@@ -204,3 +204,171 @@ html.dark .text-\[\#d9480f\]{color:#ff7a52}
 html.dark .text-rose-600{color:#fda4af}
 html.dark .text-rose-700{color:#fecdd3}
 html.dark .to-\[\#eef0ff\]{--tw-gradient-to:#0b0c0e var(--tw-gradient-to-position)}
+/* pannello della risposta quando è ancora vuoto: un manifesto, non una scritta grigia */
+#empty-state.invito { background: #2a201b; color: #fff; flex-direction: column; align-items: stretch; justify-content: space-between; text-align: left; padding: 0 0 1.4rem; overflow: hidden; flex: 1; border-color: transparent; }
+#empty-state.invito img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: contain; margin-top: 1rem; }
+#empty-state.invito > div { padding: 0 1.5rem; }
+#empty-state.invito p { font-size: 1.45rem; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; max-width: 24ch; color: #fff; }
+#empty-state.invito button { font-size: .95rem; color: #ffb08a; padding-left: 0; text-align: left; }
+#work-area h2 { font-size: 1.5rem; line-height: 1.15; letter-spacing: -.02em; }
+
+/* ===== IDENTITA' DEL MANIFESTO: marrone scuro e arancione, valida nei due temi =====
+   :root:root vince sia sulle classi di Tailwind sia sul tema scuro qui sopra */
+:root { --page:#faf5f1; --surface:#ffffff; --field:#f6eee8; --chip:#f1e6de; --line:rgba(42,32,27,.14);
+  --ink:#2a201b; --ink2:#463830; --muted:#6b5a50; --acc:#a83805; --tint:rgba(255,106,43,.13); --warn:#7a4d00; --ok:#0a6e4a; --bad:#b4142f;
+  --btn:#2a201b; --btn-ink:#ffffff; --orange:#ff6a2b; --on-orange:#1d130e; }
+html.dark { --page:#17110e; --surface:#221a15; --field:#2c221c; --chip:#362a23; --line:rgba(255,255,255,.14);
+  --ink:#f8f0ea; --ink2:#eaddd4; --muted:#c3b0a4; --acc:#ff8a52; --tint:rgba(255,106,43,.18); --warn:#ffca66; --ok:#4fe0a8; --bad:#ff9dab;
+  --btn:#ff6a2b; --btn-ink:#1d130e; }
+
+:root:root, :root:root body { background:var(--page); color:var(--ink); }
+:root:root header { background:var(--page); border-color:var(--line); }
+:root:root header .bg-gradient-to-br { background:var(--orange); }
+:root:root header .bg-gradient-to-br svg { color:var(--on-orange); }
+:root:root .card { background:var(--surface); border-color:var(--line); box-shadow:none; }
+
+:root:root .text-\[\#14151a\] { color:var(--ink); }
+:root:root .text-\[\#2a2c36\], :root:root .text-\[\#3d4050\], :root:root .text-\[\#0369a1\], :root:root .text-\[\#0284c7\] { color:var(--ink2); }
+:root:root .text-\[\#666a7c\], :root:root .text-\[\#80849a\], :root:root .text-\[\#9a9eb0\] { color:var(--muted); }
+:root:root .text-\[\#0b8a5c\], :root:root .text-\[\#d9480f\], :root:root .text-\[\#c2410c\], :root:root .text-\[\#6d3fd6\] { color:var(--acc); }
+:root:root .text-\[\#a86b00\] { color:var(--warn); }
+:root:root .text-rose-600, :root:root .text-rose-700 { color:var(--bad); }
+:root:root .text-\[\#047857\], :root:root .quiz-opt.text-\[\#0b8a5c\] { color:var(--ok); }
+:root:root .bg-\[\#f4f5fc\], :root:root .bg-\[\#f0f1fa\] { background-color:var(--field); }
+:root:root .bg-white { background-color:var(--surface); }
+:root:root .quiz-opt.bg-white { border:2px solid var(--line); }
+:root:root .hover\:bg-\[\#e3e6f8\]:hover, :root:root .hover\:bg-\[\#eef0fb\]:hover { background-color:var(--chip); }
+:root:root .bg-\[\#14151a\] { background-color:var(--btn); color:var(--btn-ink); border-color:var(--btn); }
+:root:root .hover\:bg-\[\#2b2d38\]:hover { background-color:var(--btn); filter:brightness(1.12); }
+:root:root .bg-\[\#10d990\]\/15, :root:root .bg-\[\#8b5cf6\]\/20, :root:root .bg-\[\#8b5cf6\]\/10, :root:root .bg-\[\#14151a\]\/5 { background-color:var(--tint); }
+:root:root .border-\[\#10d990\]\/30, :root:root .border-\[\#8b5cf6\]\/35, :root:root .border-\[\#8b5cf6\]\/40, :root:root .border-\[\#14151a\]\/30 { border-color:var(--orange); }
+:root:root .border-black\/\[0\.07\], :root:root .border-black\/10, :root:root .border-black\/\[0\.06\] { border-color:var(--line); }
+:root:root .divide-black\/\[0\.06\] > * + * { border-color:var(--line); }
+:root:root input[type="checkbox"] { accent-color:var(--orange); width:1.25rem; height:1.25rem; }
+:root:root input:focus-visible, :root:root select:focus-visible, :root:root textarea:focus-visible,
+:root:root button:focus-visible, :root:root summary:focus-visible, :root:root [tabindex]:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+:root:root input::placeholder, :root:root textarea::placeholder { color:var(--muted); }
+
+/* Testi e pulsanti a misura di tutti: niente sotto 13 px, bottoni alti almeno 44 */
+:root:root .text-xs { font-size:14px; line-height:1.5; }
+:root:root .text-sm { font-size:15.5px; line-height:1.55; }
+@media (min-width:640px) { :root:root .sm\:text-sm { font-size:15px; } }
+:root:root button, :root:root select, :root:root summary, :root:root input:not([type="checkbox"]):not([type="radio"]) { min-height:44px; }
+:root:root label.cursor-pointer { min-height:44px; }
+:root:root button.w-8, :root:root button.w-7 { width:44px; height:44px; flex:none; }
+:root:root #calib-list button { min-width:44px; }
+
+/* Titoli */
+:root:root #work-area h2, :root:root #tab-guide h2, :root:root #tab-study h2, :root:root #tab-archive h2,
+:root:root #tab-pricing h3, :root:root #results-area h3 { font-size:1.35rem; line-height:1.2; font-weight:800; letter-spacing:-.02em; }
+:root:root #library-modal h3, :root:root #api-title, :root:root #archive-modal-title, :root:root #calib-title { font-size:1.4rem; line-height:1.2; font-weight:800; }
+
+/* Il pulsante che fa il lavoro */
+:root:root #btn-optimize-api { background:var(--orange); color:var(--on-orange); border-color:var(--orange); box-shadow:none; font-size:16px; min-height:52px; }
+@media (max-width:639px) { :root:root #btn-optimize-api { flex:1; justify-content:center; } }
+
+/* LA RISPOSTA: stesso fondo del manifesto, in tutti e due i temi */
+:root:root .answer-card { --surface:#362a23; --field:#3a2d25; --chip:#4a3a31; --line:rgba(255,255,255,.14); --ink:#ffffff; --ink2:#f0e4dc;
+  --muted:#cdbbb0; --acc:#ff9a66; --tint:rgba(255,106,43,.2); --warn:#ffd08a; --bad:#ffabb6; --btn:#ff6a2b; --btn-ink:#1d130e;
+  background:#2a201b; color:#fff; border:1px solid rgba(255,255,255,.1); }
+:root:root .answer-card > div:first-child .text-xs.font-semibold { font-size:1.05rem; font-weight:800; }
+:root:root .answer-model { font-size:clamp(2.6rem, 5.4vw, 4rem); line-height:1; letter-spacing:-.035em; overflow-wrap:anywhere; margin-top:.5rem; }
+:root:root .answer-facts > div:first-child { grid-column:1 / -1; background:var(--orange); border-color:var(--orange); padding:1rem 1.1rem; }
+:root:root .answer-facts > div:first-child dt { color:var(--on-orange); font-weight:600; }
+:root:root .answer-facts > div:first-child dd { color:var(--on-orange) !important; font-size:1.7rem; line-height:1.15; font-weight:800; }
+:root:root .answer-facts dd { color:#fff !important; font-size:1.15rem; line-height:1.25; }
+:root:root .answer-facts dd span { color:var(--muted); font-weight:400; }
+:root:root .answer-facts > :last-child:nth-child(3) { grid-column:auto; }
+:root:root .answer-card > p { font-size:1.05rem; line-height:1.55; }
+:root:root #hero-launch-btn { width:100%; min-height:56px; font-size:1.1rem; font-weight:800; }
+:root:root .cost-details { border-top:1px solid var(--line); }
+:root:root .cost-details > summary { padding:.7rem 0 0; }
+:root:root .cost-details .font-mono.text-base { font-size:1.35rem; }
+
+/* Richiesta migliorata */
+:root:root #output-box { font-size:16px; line-height:1.65; max-height:420px; }
+:root:root .out-tab-btn { padding-left:.8rem; padding-right:.8rem; }
+
+/* Opzioni e le altre fisarmoniche */
+:root:root #toggle-controls-btn, :root:root #toggle-review-btn, :root:root #toggle-gauge-btn { min-height:60px; font-size:1.05rem; border:2px solid var(--line); }
+:root:root #toggle-controls-btn[aria-expanded="true"], :root:root #toggle-review-btn[aria-expanded="true"], :root:root #toggle-gauge-btn[aria-expanded="true"] { border-color:var(--orange); }
+:root:root #toggle-controls-btn > span:first-child, :root:root #toggle-review-btn > span:first-child { font-weight:800; }
+:root:root #gauge-score-num { font-size:3rem; line-height:1.1; }
+:root:root #gauge-card path[stroke="#8b5cf6"] { stroke:#a8380a; }
+:root:root #gauge-needle line { stroke:var(--ink); }
+:root:root #gauge-needle circle:nth-of-type(1) { fill:var(--ink); }
+:root:root #gauge-needle circle:nth-of-type(2) { fill:var(--surface); }
+:root:root #top6-unified-list .font-bold.text-sm { font-size:1.15rem; }
+:root:root #top6-unified-list .bg-gradient-to-r { background:var(--orange); }
+
+/* Costi: barre grosse, un colore, numeri grandi */
+:root:root #chart-container { display:flex; flex-direction:column; gap:.9rem; }
+:root:root #chart-container > * { margin:0; }
+:root:root #chart-container span { font-size:15.5px; }
+:root:root #chart-container .font-mono { font-size:17px; font-weight:700; color:var(--ink); }
+:root:root #chart-container .h-2\.5 { height:18px; border:0; border-radius:4px; background:var(--field); }
+:root:root #chart-container .bar-fill { background:var(--orange); border-radius:4px; }
+:root:root #calc-result { background:#2a201b; border-color:#2a201b; flex-direction:column; align-items:flex-start; gap:.4rem; padding:1.2rem; }
+:root:root #calc-result > div:first-child * { color:#e6d8cf; font-size:14px; }
+:root:root #calc-result > div:last-child { color:#ff8a52; font-size:clamp(2.6rem, 6vw, 3.6rem); line-height:1; overflow-wrap:anywhere; }
+:root:root #pricing-table-body td { font-size:15.5px; }
+:root:root #pricing-table-body td span, :root:root #pricing-table-body td:last-child { font-size:13px; }
+:root:root #pricing-table-body [data-spec] { font-size:16.5px; }
+@media (max-width:767px) {
+  /* Telefono: ogni modello è una scheda, ogni numero ha il suo nome */
+  :root:root #tab-pricing table, :root:root #pricing-table-body, :root:root #tab-pricing thead { display:block; }
+  :root:root #tab-pricing thead tr { display:flex; flex-wrap:wrap; gap:.25rem; padding:.5rem; }
+  :root:root #tab-pricing thead th { padding:.7rem .6rem; border:1px solid var(--line); border-radius:.5rem; }
+  :root:root #tab-pricing thead th:first-child, :root:root #tab-pricing thead th:last-child { display:none; }
+  :root:root #pricing-table-body tr { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.6rem .5rem; padding:1rem; border-top:1px solid var(--line); }
+  :root:root #pricing-table-body td { display:block; padding:0; text-align:left; }
+  :root:root #pricing-table-body td:first-child, :root:root #pricing-table-body td[colspan] { grid-column:1 / -1; }
+  :root:root #pricing-table-body td:last-child:not([colspan]) { display:none; }
+  :root:root #pricing-table-body td::before { display:block; color:var(--muted); font:400 13px/1.3 Inter, system-ui, sans-serif; }
+  :root:root #pricing-table-body td:nth-child(2)::before { content:"AA v5.1"; }
+  :root:root #pricing-table-body td:nth-child(3)::before { content:"Ingresso $/1M"; }
+  :root:root #pricing-table-body td:nth-child(4)::before { content:"Cache"; }
+  :root:root #pricing-table-body td:nth-child(5)::before { content:"Uscita $/1M"; }
+  :root:root #pricing-table-body td:nth-child(6)::before { content:"Costo test AA"; }
+  :root:root #pricing-table-body td:nth-child(7)::before { content:"Invenzioni"; }
+}
+
+/* Guida */
+:root:root #guide-lesson h3 { font-size:1.7rem; line-height:1.15; font-weight:800; letter-spacing:-.02em; }
+:root:root .guide-text { font-size:1.08rem; }
+
+/* Quiz: la carta davanti è un manifesto */
+:root:root #flashcard-wrapper { height:21rem; }
+:root:root #flashcard-inner > div:first-child { --ink:#fff; --ink2:#f0e4dc; --muted:#cdbbb0; --line:rgba(255,255,255,.2); --warn:#ffd08a; background:#2a201b; }
+:root:root #flashcard-inner > div:first-child .bg-black\/\[0\.05\] { background:#453630; }
+:root:root #fc-name { font-size:clamp(2rem, 4.4vw, 3rem); line-height:1.05; color:#ff8a52; }
+:root:root #flashcard-inner > div.rotate-y-180 { background:var(--field); border:2px solid var(--orange); overflow-y:auto; }
+:root:root #flashcard-inner .font-mono.font-bold { font-size:1.35rem; }
+:root:root #fc-shuffle { background:var(--tint); color:var(--acc); border-color:var(--orange); }
+:root:root #quiz-score, :root:root #quiz-streak { font-size:1.15rem; font-weight:700; padding:.35rem .8rem; white-space:nowrap; }
+:root:root #quiz-question { font-size:1.3rem; line-height:1.35; }
+:root:root .quiz-opt { min-height:52px; font-size:16px; }
+:root:root #quiz-feedback { font-size:15px; }
+
+/* Archivio */
+:root:root .arc-item { background:var(--field); }
+:root:root .arc-item .text-sm.font-bold { font-size:1.2rem; white-space:normal; }
+:root:root #archive-search { min-width:0; flex:1 1 12rem; }
+
+/* Finestre */
+:root:root #library-modal, :root:root #api-modal, :root:root #archive-modal, :root:root #calib-modal, :root:root #spec-modal { background:rgba(20,12,8,.68); }
+:root:root #spec-modal > .card { max-height:92vh; overflow-y:auto; }
+:root:root #spec-name { font-size:2.2rem; line-height:1.05; letter-spacing:-.03em; overflow-wrap:anywhere; }
+:root:root #spec-body .font-mono.grid-cols-3 .font-bold { font-size:1.3rem; }
+:root:root #toast { background:#2a201b; color:#fff; border-color:var(--orange); font-size:15px; max-width:calc(100vw - 2.5rem); }
+/* il nome del modello è la cosa più grande della pagina */
+:root:root #work-area h2.answer-model { font-size:clamp(2.6rem, 5.4vw, 4rem); line-height:1; letter-spacing:-.035em; }
+@media (max-width:639px) { :root:root header .max-w-7xl > div:first-child { flex:1 1 0; min-width:0; } }
+:root:root #tab-study .justify-between { flex-wrap:wrap; gap:.5rem; }
+:root:root #tab-study #fc-prev, :root:root #tab-study #fc-next { min-width:0; padding-left:.4rem; padding-right:.4rem; }
+:root:root #flashcard-counter { white-space:nowrap; }
+/* a 320 px: la carta che gira non allarga la pagina, i pulsanti sotto non tagliano le parole, il menu sta tutto */
+#flashcard-wrapper { overflow:clip; overflow-clip-margin:14px; }
+@media (max-width:400px) { :root:root div:has(>#fc-prev) { flex-wrap:wrap; } :root:root #fc-prev, :root:root #fc-next { flex:1 1 40%; white-space:nowrap; padding-left:.3rem; padding-right:.3rem; } :root:root div:has(>#fc-prev) > :not(#fc-prev,#fc-next) { order:3; flex:1 1 100%; } }
+@media (max-width:345px) { :root:root header nav .tab-btn { padding-left:.15rem; padding-right:.15rem; font-size:13px; letter-spacing:-.01em; } }
+#tab-study { overflow-wrap:anywhere; } /* parole lunghe nelle domande */

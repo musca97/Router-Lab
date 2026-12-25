@@ -17,12 +17,12 @@ const TEMPLATES = [
   { mode: 'documento', name: 'Lettera formale', desc: 'Reclami, richieste, disdette', text: 'Scrivi una lettera formale a {{destinatario}}.\nMotivo: {{cosa è successo o cosa chiedi}}.\nDate e riferimenti: {{date, numeri di pratica}}.\nCosa chiedo: {{richiesta precisa}}.\nTono fermo ma educato. Non citare leggi se non sei sicuro: segnalamelo a parte.', options: { tipo: 'Lettera', tono: 'Formale' } },
   { mode: 'documento', name: 'Presentazione', desc: 'Slide con una idea ciascuna', text: 'Prepara una presentazione su {{argomento}} per {{pubblico}}.\nObiettivo: alla fine devono {{capire, decidere, comprare…}}.\nNumero di slide: {{numero}}.\nOgni slide: un titolo che dice il concetto e al massimo 3 punti brevi.', options: { tipo: 'Presentazione', file: 'PowerPoint' } },
   { mode: 'testo', name: 'Email a un cliente', desc: 'Chiara e cortese', text: 'Scrivi una mail a {{cliente}} per {{motivo}}.\nPunti da dire: {{punti}}.\nCosa voglio che faccia: {{azione}}.\nCorta, gentile, senza frasi fatte. Aggiungi l\'oggetto.', options: { tipo: 'Email' } },
-  { mode: 'testo', name: 'Post social', desc: 'Con una prima frase che cattura', text: 'Scrivi un post per {{Instagram, Facebook…}} su {{argomento}}.\nPer chi è: {{pubblico}}.\nObiettivo: {{vendere, far conoscere…}}.\nPrima frase che incuriosisce, testo breve, invito finale. Dammi 3 versioni diverse.', options: { tipo: 'Post social' } },
+  { mode: 'testo', name: 'Post social', desc: 'La prima frase ti fa fermare', text: 'Scrivi un post per {{Instagram, Facebook…}} su {{argomento}}.\nPer chi è: {{pubblico}}.\nObiettivo: {{vendere, far conoscere…}}.\nPrima frase che incuriosisce, testo breve, invito finale. Dammi 3 versioni diverse.', options: { tipo: 'Post social' } },
   { mode: 'testo', name: 'Descrizione prodotto', desc: 'Per negozio online', text: 'Scrivi la descrizione di {{prodotto}} per il negozio online.\nCaratteristiche vere: {{materiale, misure, lavorazione}}.\nPer chi è: {{cliente tipo}}.\nPrima il motivo per volerlo, poi le caratteristiche in elenco. Non aggiungere qualità che non ho indicato.', options: { tipo: 'Descrizione prodotto' } },
   { mode: 'canzone', name: 'Canzone per Suno', desc: 'Stile e testo separati', text: 'Scrivi una canzone su {{tema}}.\nDedicata a: {{persona o situazione}}.\nImmagini o frasi da usare: {{parole tue}}.\nDammi separati STILE e TESTO, con [Verse], [Chorus] e [Bridge]. Ritornello facile da ricordare.' },
   { mode: 'automazione', name: 'Avviso automatico', desc: 'Quando succede qualcosa, avvisami', text: 'Quando {{cosa succede}}, avvisami su {{Telegram, email…}}.\nNel messaggio voglio: {{informazioni}}.\nIn caso di errore: riprova una volta, poi avvisami.\nEvita i doppioni. Provala prima con dati finti.' },
   { mode: 'automazione', name: 'Riepilogo giornaliero', desc: 'Ogni giorno alla stessa ora', text: 'Ogni giorno alle {{ora}} prepara un riepilogo di {{email, vendite, notizie…}} e mandamelo su {{dove}}.\nMassimo {{numero}} punti, i più importanti per primi.\nSe non c\'è niente di nuovo, non inviare nulla.', options: { avvio: 'A orari fissi' } },
-  { mode: 'auto', name: 'Capire una cosa', desc: 'Spiegazione su misura', text: 'Spiegami {{argomento}} come se fossi {{principiante, studente…}}.\nMi serve per {{motivo}}.\nUsa un esempio concreto, poi fammi 3 domande per vedere se ho capito.' },
+  { mode: 'auto', name: 'Capire una cosa', desc: 'Te la spiega al tuo livello', text: 'Spiegami {{argomento}} come se fossi {{principiante, studente…}}.\nMi serve per {{motivo}}.\nUsa un esempio concreto, poi fammi 3 domande per vedere se ho capito.' },
   { mode: 'auto', name: 'Scegliere tra opzioni', desc: 'Confronto e consiglio', text: 'Devo scegliere tra {{opzione A}} e {{opzione B}}.\nPer me conta soprattutto: {{criteri}}.\nBudget: {{budget}}.\nFai una tabella di confronto con fonti recenti, poi dimmi quale sceglieresti e in quale caso cambieresti idea.' }
 ];
 
@@ -61,7 +61,7 @@ function afterSetupChange() {
 
 function useTemplate(t) {
   const input = document.getElementById('prompt-input');
-  if (input.value.trim() && !window.confirm('La richiesta attuale verrà sostituita. Continuare?')) return false;
+  if (input.value.trim() && !window.confirm('Quello che hai scritto adesso verrà sostituito. Vado avanti?')) return false;
   state.categoryOverride = null;
   setMode(t.mode, t.options || {});
   input.value = t.text;
@@ -107,14 +107,14 @@ function renderLibrary() {
       <button type="button" data-template="${all.indexOf(t)}" class="text-left rounded-xl bg-[#f4f5fc] hover:bg-[#e3e6f8] border border-black/[0.07] p-3">
         <span class="block text-sm font-bold text-[#14151a]">${escHtml(t.name)}</span>
         <span class="block text-xs text-[#666a7c] mt-0.5">${escHtml(t.desc)}</span>
-      </button>`).join('') || '<p class="text-xs text-[#666a7c]">Nessun modello per questa modalità.</p>'}</div>
+      </button>`).join('') || '<p class="text-xs text-[#666a7c]">Qui non ci sono ancora modelli.</p>'}</div>
     <p class="text-xs text-[#666a7c]">Vuoi un modello tuo? Scrivi nella richiesta un campo tra doppie graffe, per esempio {{cliente}}, e premi Salva: lo ritrovi qui.</p>`;
   body.querySelectorAll('[data-template]').forEach(b => b.addEventListener('click', () => useTemplate(all[Number(b.dataset.template)])));
 }
 
 function renderProfilesTab(body) {
   body.innerHTML = `
-    <p class="text-xs text-[#3d4050]">Un profilo ricorda modalità, scelte e impostazioni del prompt, più quello che l'AI deve sapere sempre. Lo riattivi con un tocco.</p>
+    <p class="text-xs text-[#3d4050]">Un profilo si ricorda il tipo di lavoro, le scelte e le impostazioni del prompt, e le cose che l'AI deve sapere sempre. Lo riprendi con un tocco.</p>
     <div class="space-y-2">${state.profiles.map(p => `
       <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3 flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0"><div class="text-sm font-bold text-[#14151a]">${escHtml(p.name)}</div>
@@ -193,7 +193,7 @@ function initDictation() {
       input.dispatchEvent(new Event('input'));
     };
     rec.onerror = e => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') showToast('Permetti l\'uso del microfono per dettare.');
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') showToast('Per dettare devi dare il permesso di usare il microfono.');
       else if (e.error !== 'no-speech' && e.error !== 'aborted') showToast('Dettatura non riuscita: riprova.');
     };
     rec.onend = () => { dictation = null; label(false); };

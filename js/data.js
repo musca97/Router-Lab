@@ -32,7 +32,7 @@ const MODELS = [
     speedTokS: 88, timePerTask: 11.2,
     context: '1M (rincaro >272K)', surchargeAt: 272000,
     textOnly: false,
-    note: 'Vertice assoluto per matematica, scienza e problemi critici. Su AA-Omniscience ha 64% allucinazione a max (50% a medium): verifica sempre i fatti.'
+    note: 'Il migliore per matematica, scienza e problemi delicati. Su AA-Omniscience si inventa le cose il 64% delle volte a max (50% a medium), quindi controlla sempre i fatti.'
   },
   {
     id: 'gemini-4-neon',
@@ -49,7 +49,7 @@ const MODELS = [
     speedTokS: 142, timePerTask: 8.4,
     context: '1M flat', surchargeAt: null,
     textOnly: false,
-    note: 'Miglior multimodale (immagini, video, audio) e tasso di allucinazione più basso del lotto (14%). Ideale per ricerca approfondita.'
+    note: 'Il migliore con immagini, video e audio, ed è quello che inventa meno di tutti (14%). Va benissimo per le ricerche lunghe.'
   },
   {
     id: 'gemini-helium',
@@ -66,7 +66,7 @@ const MODELS = [
     speedTokS: 245, timePerTask: 5.2,
     context: '1M flat', surchargeAt: null,
     textOnly: false,
-    note: 'Equilibrio eccellente tra velocità (245 tok/s), costo, Elo (1753) e affidabilità fattuale (18% allucinazioni).'
+    note: 'Veloce (245 tok/s), costa il giusto, ha Elo 1753 e inventa poco (18%).'
   },
   {
     id: 'gpt-6.2-sol',
@@ -83,7 +83,7 @@ const MODELS = [
     speedTokS: 120, timePerTask: 4.5,
     context: '1M (rincaro >272K)', surchargeAt: 272000,
     textOnly: false,
-    note: 'Campione qualità/prezzo per task ($1,14/task) su coding e debug quotidiano. Fast mode raddoppia.'
+    note: 'Ottimo per il prezzo ($1,14 a lavoro) nel codice e negli errori di tutti i giorni. Con la modalità veloce (Fast) costa il doppio.'
   },
   {
     id: 'claude-opus-5.6',
@@ -100,7 +100,7 @@ const MODELS = [
     speedTokS: null, timePerTask: null,
     context: '1M flat', surchargeAt: null,
     textOnly: false,
-    note: 'Il più capace del catalogo su AA v5.1 (65). Per app e progetti complessi in Claude Code e per decisioni delicate. Consuma il piano più in fretta di Sonnet.'
+    note: 'Il più bravo di tutti su AA v5.1 (65). Da usare per app e progetti grossi in Claude Code e per le decisioni delicate. Consuma il piano più in fretta di Sonnet.'
   },
   {
     id: 'claude-sonnet-5.6',
@@ -117,7 +117,7 @@ const MODELS = [
     speedTokS: null, timePerTask: null,
     context: '1M flat', surchargeAt: null,
     textOnly: false,
-    note: 'Il cavallo da lavoro: codice, siti, automazioni, testi e documenti di media difficoltà, in chat o in Claude Code.'
+    note: 'Quello di tutti i giorni, per codice, siti, automazioni, testi e documenti non troppo difficili, in chat o in Claude Code.'
   },
   {
     id: 'claude-sonnet-5.5',
@@ -134,7 +134,7 @@ const MODELS = [
     speedTokS: 92, timePerTask: 38.0,
     context: '1M flat', surchargeAt: null,
     textOnly: false,
-    note: 'Versione precedente di Sonnet, disponibile su Perplexity. Forte su contratti, PDF e scrittura (AA-Briefcase 1804).'
+    note: 'Il Sonnet di prima, che trovi su Perplexity. Bravo con contratti, PDF e testi (AA-Briefcase 1804).'
   },
   {
     id: 'claude-haiku-5.5',
@@ -151,7 +151,7 @@ const MODELS = [
     speedTokS: 258, timePerTask: 2.1,
     context: '1M flat', surchargeAt: null,
     textOnly: false,
-    note: 'Veloce (258 tok/s) ed economicissimo ($0,10/$0,50). Perfetto per testi brevi, estrazioni JSON e come sub-agente in Claude Code.'
+    note: 'Veloce (258 tok/s) e costa pochissimo ($0,10/$0,50). Perfetto per testi brevi, per tirare fuori dati in JSON e per fare da aiutante in Claude Code.'
   },
   {
     id: 'kimi-k3-rag',
@@ -169,7 +169,7 @@ const MODELS = [
     speedTokS: 75, timePerTask: null,
     context: '1M flat', surchargeAt: null,
     textOnly: false,
-    note: 'Solo modalità ragionamento su Perplexity. Buon backup per testi lunghi e verifiche incrociate.'
+    note: 'Su Perplexity c\'è solo con il ragionamento. Utile di riserva per testi lunghi e per ricontrollare.'
   },
   {
     id: 'glm-5.3-rag',
@@ -187,7 +187,7 @@ const MODELS = [
     speedTokS: 80, timePerTask: null,
     context: '1M flat', surchargeAt: null,
     textOnly: true,
-    note: 'Solo testo e solo modalità ragionamento su Perplexity. Forte su coding puro e cybersecurity.'
+    note: 'Legge solo testo e su Perplexity c\'è solo con il ragionamento. Forte nel codice e nella sicurezza informatica.'
   },
   {
     id: 'grok-4.7',
@@ -204,7 +204,7 @@ const MODELS = [
     speedTokS: 96, timePerTask: 23.0,
     context: '500K (2× ≥200K)', surchargeAt: 200000,
     textOnly: false,
-    note: 'Specializzato per news in tempo reale, trend social e attualità su X. Costo/task molto alto ($14,89).'
+    note: 'Fatto per notizie del momento, mode dei social e attualità su X. Costa molto ($14,89 a lavoro).'
   },
   {
     id: 'gpt-6-luna',
@@ -221,7 +221,7 @@ const MODELS = [
     speedTokS: 210, timePerTask: 1.8,
     context: '272K std', surchargeAt: 272000,
     textOnly: false,
-    note: 'Micro-modello su Codex ($0,27/task). Ottimo per script rapidi, JSON e test automatici; evitare effort low in flussi agentici.'
+    note: 'Modello piccolo su Codex ($0,27 a lavoro). Ottimo per script veloci, JSON e prove automatiche. Se lavora da solo a più passaggi, non mettere il livello low.'
   },
   {
     id: 'nemotron-3.5-super-vl',
@@ -238,7 +238,7 @@ const MODELS = [
     speedTokS: 376, timePerTask: 4.9,
     context: '1M flat', surchargeAt: null,
     textOnly: false,
-    note: 'Il più veloce in assoluto (376 tok/s, 4,9 min/task). Solo Ragionamento su Perplexity, ottimo per controlli visivi leggeri.'
+    note: 'Il più veloce di tutti (376 tok/s, 4,9 min a lavoro). Su Perplexity solo con il ragionamento, va bene per controlli veloci sulle immagini.'
   },
   {
     id: 'muse-spark-1.3',
@@ -255,7 +255,7 @@ const MODELS = [
     speedTokS: 165, timePerTask: 3.4,
     context: '1M flat', surchargeAt: null,
     textOnly: false,
-    note: 'Agente personale su muse.ai (piano gratuito con limite settimanale non pubblicato). Integrato con Facebook, Instagram, Threads e WhatsApp.'
+    note: 'Un assistente personale su muse.ai, gratis con un limite settimanale che non dicono. Si collega a Facebook, Instagram, Threads e WhatsApp.'
   }
 ];
 
@@ -347,12 +347,12 @@ async function loadExternalData() {
 }
 
 const QUIZ_SCENARIOS = [
-  { q: 'Quale modello ha il tasso di allucinazione più basso (14% su AA-Omniscience)?', ans: 'Gemini 4 Neon', why: 'Gemini 4 Neon guida la classifica affidabilità con solo il 14%, seguito da Gemini Helium (18%).' },
-  { q: 'Devi fare un refactoring multi-file complesso in un repo. Dove e con chi conviene farlo?', ans: 'Claude Opus 5.6', why: 'Opus 5.6 ha il punteggio AA v5.1 più alto (65) e in Claude Code lavora direttamente sui file.' },
-  { q: 'Cerchi le news dell’ultima ora e i trend social di oggi. Chi scegli su Perplexity?', ans: 'Grok 4.7', why: 'Grok 4.7 è ottimizzato per l’attualità in tempo reale e i social, ma evita task lunghi ($14,89/task).' },
-  { q: 'Ti serve uno script JSON rapido al costo più basso possibile. Chi scegli?', ans: 'GPT-6 Luna', why: 'GPT-6 Luna su Codex costa $0,10/$0,50 per 1M token (~$0,27/task).' },
-  { q: 'Quale modello Anthropic è rapido (258 tok/s) ed economico ($0,10/$0,50) per testi brevi e sub-agenti?', ans: 'Claude Haiku 5.5', why: 'Haiku 5.5 è ideale come esecutore veloce in Claude Code e per compiti diretti.' },
-  { q: 'Devi gestire un flusso social su Instagram/Threads/WhatsApp con agente gratuito. Chi scegli?', ans: 'Muse Spark 1.3', why: 'Muse.ai di Meta include integrazione nativa con Facebook, Instagram, Threads e WhatsApp nel piano Free.' },
-  { q: 'Quale modello OpenAI è il più forte su scienza e dimostrazioni matematiche (61 AA v5.1)?', ans: 'GPT-6.3 Astra Max', why: 'GPT-6.3 Astra Max ha lo score OpenAI più alto (61), ma ricorda di verificare i fatti (64% alluc. a max).' },
-  { q: 'Quale modello è il più veloce per token/s (376 tok/s) nei controlli visivi leggeri?', ans: 'Nemotron 3.5 Super VL Ragionamento', why: 'Arriva a 376 tok/s e chiude i task leggeri in ~4,9 min.' }
+  { q: 'Quale modello inventa meno di tutti (14% su AA-Omniscience)?', ans: 'Gemini 4 Neon', why: 'Gemini 4 Neon è primo con solo il 14% di risposte inventate, poi viene Gemini Helium (18%).' },
+  { q: 'Devi risistemare il codice di un progetto grosso, con tanti file. Quale modello conviene?', ans: 'Claude Opus 5.6', why: 'Opus 5.6 ha il punteggio AA v5.1 più alto (65) e in Claude Code lavora proprio sui file.' },
+  { q: 'Vuoi le notizie dell’ultima ora e cosa gira oggi sui social. Chi scegli su Perplexity?', ans: 'Grok 4.7', why: 'Grok 4.7 è fatto per le notizie del momento e i social, ma non dargli lavori lunghi ($14,89 a lavoro).' },
+  { q: 'Ti serve al volo un piccolo script per un file JSON, spendendo il meno possibile. Chi scegli?', ans: 'GPT-6 Luna', why: 'GPT-6 Luna su Codex costa $0,10/$0,50 per 1M token (circa $0,27 a lavoro).' },
+  { q: 'Quale modello di Anthropic è veloce (258 tok/s) e costa poco ($0,10/$0,50), adatto a testi brevi e a fare da aiutante?', ans: 'Claude Haiku 5.5', why: 'Haiku 5.5 va benissimo per le cose semplici e come aiutante veloce in Claude Code.' },
+  { q: 'Vuoi un assistente gratis che ti dia una mano con Instagram, Threads e WhatsApp. Chi scegli?', ans: 'Muse Spark 1.3', why: 'Muse.ai è di Meta e anche nel piano gratis si collega a Facebook, Instagram, Threads e WhatsApp.' },
+  { q: 'Quale modello di OpenAI è il più forte in scienza e matematica (61 AA v5.1)?', ans: 'GPT-6.3 Astra Max', why: 'GPT-6.3 Astra Max ha il punteggio più alto tra quelli di OpenAI (61), però controlla i fatti, perché a max ne inventa il 64%.' },
+  { q: 'Quale modello scrive più veloce di tutti (376 tok/s) e va bene per controlli veloci sulle immagini?', ans: 'Nemotron 3.5 Super VL Ragionamento', why: 'Arriva a 376 tok/s e finisce i lavori leggeri in circa 4,9 minuti.' }
 ];

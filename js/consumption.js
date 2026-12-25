@@ -74,15 +74,15 @@ function fmtPct(p) {
 // Registra una misura. Restituisce l'errore (stringa) oppure null se ok.
 function addCalibrationEntry({ group, windowId, modelId, inTok, outTok, pctBefore, pctAfter, note }) {
   const model = MODELS.find(m => m.id === modelId);
-  if (!group || !model) return 'Seleziona piano e modello.';
-  if (![inTok, outTok, pctBefore, pctAfter].every(Number.isFinite)) return 'Compila tutti i campi numerici.';
+  if (!group || !model) return 'Scegli piano e modello.';
+  if (![inTok, outTok, pctBefore, pctAfter].every(Number.isFinite)) return 'Riempi tutti i campi con i numeri.';
   if (inTok < 0 || outTok < 0) return 'I token non possono essere negativi.';
   if (pctBefore < 0 || pctAfter > 100 || pctBefore > 100) return 'Le percentuali devono essere tra 0 e 100.';
   const delta = pctAfter - pctBefore;
-  if (delta <= 0) return 'Il contatore dopo deve essere maggiore di quello prima.';
-  if (inTok + outTok === 0) return 'Inserisci almeno alcuni token.';
+  if (delta <= 0) return 'Il contatore «dopo» deve essere più alto di quello «prima».';
+  if (inTok + outTok === 0) return 'Scrivi almeno qualche token.';
   const usd = computeCostUsd(model, inTok, outTok).cost;
-  if (!(usd > 0)) return 'Costo API-equivalente nullo: controlla i token.';
+  if (!(usd > 0)) return 'Con questi token il costo viene zero, controlla i numeri.';
   if (!state.calibration) state.calibration = {};
   if (!Array.isArray(state.calibration[group])) state.calibration[group] = [];
   state.calibration[group].unshift({

@@ -19,7 +19,7 @@ function markChoice(selector, isOn, attr = 'aria-pressed') {
 
 function switchEvalSource(src) {
   if (src === 'optimized' && !state.optimizedText.trim()) {
-    showToast('Premi prima “Migliora il prompt”.');
+    showToast('Prima premi “Migliora il prompt”.');
     return;
   }
   state.evalSource = src;
@@ -65,13 +65,13 @@ function renderPricing() {
       <td class="py-3 px-3 text-right font-mono text-[#2a2c36]">${fmtUSD(m.input)}</td>
       <td class="py-3 px-3 text-right font-mono text-[#0b8a5c]">${fmtUSD(m.cache)}</td>
       <td class="py-3 px-3 text-right font-mono text-[#a86b00] font-semibold">${fmtUSD(m.output)}</td>
-      <td class="py-3 px-3 text-right font-mono text-[#d9480f]" title="Costo medio per task agentico lungo (Artificial Analysis)">${m.costPerTask !== null ? fmtUSD(m.costPerTask) : '—'}</td>
+      <td class="py-3 px-3 text-right font-mono text-[#d9480f]" title="Costo medio di un lavoro lungo fatto in autonomia (Artificial Analysis)">${m.costPerTask !== null ? fmtUSD(m.costPerTask) : '—'}</td>
       <td class="py-3 px-3 text-right font-mono ${m.hallucinationPct !== null && m.hallucinationPct <= 20 ? 'text-[#0b8a5c]' : 'text-[#3d4050]'}">${m.hallucinationPct !== null ? m.hallucinationPct + '%' : '—'}</td>
       <td class="py-3 px-4 text-xs text-[#666a7c] hidden lg:table-cell max-w-xs">${escHtml(m.note)}</td>
     </tr>
   `).join('');
 
-  if (!items.length) tbody.innerHTML = '<tr><td colspan="8" class="py-6 px-4 text-sm text-[#666a7c]">Nessun modello con questi filtri: scegli «Tutti» o togli «Solo Ragionamento».</td></tr>';
+  if (!items.length) tbody.innerHTML = '<tr><td colspan="8" class="py-6 px-4 text-sm text-[#666a7c]">Qui non c\'è nessun modello. Scegli «Tutti» o togli «Solo Ragionamento».</td></tr>';
 
   tbody.querySelectorAll('[data-spec]').forEach(btn => {
     btn.addEventListener('click', () => openSpecModal(btn.dataset.spec));
@@ -132,7 +132,7 @@ function renderCostCalculator() {
 
   document.getElementById('calc-result').innerHTML = `
     <div>
-      <div class="text-[11px] text-[#666a7c]">Costo mensile API (teorico, non l'abbonamento)</div>
+      <div class="text-[11px] text-[#666a7c]">Al mese con l'API (stima, non è l'abbonamento)</div>
       <div class="text-[10px] text-[#80849a]">${fmtUSD(perPrompt, 4)} / prompt ${one.price.tier ? '(listino alto ×' + mult + ' oltre ' + Math.round(one.price.tier / 1000) + 'K token)' : ''}</div>
     </div>
     <div class="font-mono text-2xl font-extrabold text-[#0b8a5c]">${fmtUSD(total)}</div>
@@ -171,16 +171,16 @@ function generateQuizQuestion() {
   let question, correct, options, explanation, badge;
 
   if (isPrice) {
-    badge = 'Listino USD / 1M';
+    badge = 'Prezzi in dollari';
     const target = MODELS[Math.floor(Math.random() * MODELS.length)];
     const field = Math.random() > 0.4 ? 'output' : 'input';
-    question = `Quanto costa "${target.name}" in ${field === 'output' ? 'Output' : 'Input'} per 1M token?`;
+    question = `Con ${target.name}, quanto costa 1M di token ${field === 'output' ? 'in uscita' : 'in ingresso'}?`;
     correct = fmtUSD(target[field]);
     const pool = [...new Set(MODELS.map(x => fmtUSD(x[field])))].filter(v => v !== correct).sort(() => Math.random() - 0.5);
     options = [correct, ...pool.slice(0, 3)].sort(() => Math.random() - 0.5);
-    explanation = `${target.name}: In ${fmtUSD(target.input)} / Cache ${fmtUSD(target.cache)} / Out ${fmtUSD(target.output)}.`;
+    explanation = `${target.name}: ingresso ${fmtUSD(target.input)}, cache ${fmtUSD(target.cache)}, uscita ${fmtUSD(target.output)}.`;
   } else {
-    badge = 'Routing';
+    badge = 'Quale scegli';
     const s = QUIZ_SCENARIOS[Math.floor(Math.random() * QUIZ_SCENARIOS.length)];
     question = s.q;
     correct = s.ans;
@@ -225,7 +225,7 @@ function renderArchive() {
     .map((entry, realIdx) => ({ entry, realIdx }))
     .filter(({ entry: a }) => archiveMatches(a, archiveFilter, q));
   if (!items.length) {
-    box.innerHTML = `<div class="text-xs text-[#80849a] italic py-6 text-center">${state.archive.length ? 'Nessun prompt corrisponde alla ricerca.' : 'Nessun prompt salvato: usa «Salva» sotto la richiesta.'}</div>`;
+    box.innerHTML = `<div class="text-xs text-[#80849a] italic py-6 text-center">${state.archive.length ? 'Non ho trovato niente con questa ricerca.' : 'Qui non c\'è ancora niente. Per tenerne uno premi «Salva» sotto la richiesta.'}</div>`;
     return;
   }
   const block = (label, text, idx, kind) => `
@@ -240,23 +240,23 @@ function renderArchive() {
     <div class="arc-item rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3.5 space-y-2.5">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-sm font-bold text-[#14151a] truncate" title="Nome assegnato">${escHtml(a.name || suggestArchiveName(a.raw).name)}</div>
+          <div class="text-sm font-bold text-[#14151a] truncate" title="Nome del prompt">${escHtml(a.name || suggestArchiveName(a.raw).name)}</div>
           <div class="flex flex-wrap items-center gap-2 text-[11px] mt-0.5">
             <span class="font-bold text-[#0b8a5c]">${escHtml(a.model || '—')}</span>
             <span class="text-[#80849a] font-mono">${escHtml(a.date || '')}</span>
-            ${a.optimized ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#8b5cf6]/20 text-[#6d3fd6]">ottimizzato</span>' : ''}
+            ${a.optimized ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#8b5cf6]/20 text-[#6d3fd6]">migliorato</span>' : ''}
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" data-fav-arc="${realIdx}" aria-pressed="${!!a.fav}" aria-label="Preferito" title="Preferito" class="px-2.5 py-1 rounded-lg bg-black/[0.05] hover:bg-black/[0.08] text-xs ${a.fav ? 'text-[#a86b00]' : 'text-[#666a7c]'}">${a.fav ? '★' : '☆'}</button>
-          <button type="button" data-load-arc="${realIdx}" aria-label="Ricarica prompt" class="px-3 py-1 rounded-lg bg-black/[0.05] hover:bg-black/[0.08] text-xs text-[#14151a]">Ricarica</button>
+          <button type="button" data-load-arc="${realIdx}" aria-label="Riapri il prompt" class="px-3 py-1 rounded-lg bg-black/[0.05] hover:bg-black/[0.08] text-xs text-[#14151a]">Riapri</button>
           <button type="button" data-ren-arc="${realIdx}" class="px-3 py-1 rounded-lg bg-black/[0.05] hover:bg-black/[0.08] text-xs text-[#14151a]">Rinomina</button>
           <button type="button" data-del-arc="${realIdx}" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs text-rose-600">Elimina</button>
         </div>
       </div>
       <div class="grid grid-cols-1 ${a.optimized ? 'md:grid-cols-2' : ''} gap-2.5">
         ${block('Prompt originale', a.raw, realIdx, 'raw')}
-        ${a.optimized ? block('Prompt ottimizzato dall\'AI', a.optimized, realIdx, 'optimized') : ''}
+        ${a.optimized ? block('Prompt migliorato dall\'AI', a.optimized, realIdx, 'optimized') : ''}
       </div>
     </div>
   `).join('');
@@ -273,7 +273,7 @@ function renderArchive() {
       const item = state.archive[Number(btn.dataset.loadArc)];
       if (!item) return;
       const cur = document.getElementById('prompt-input').value.trim();
-      if (cur && cur !== (item.raw || '').trim() && !window.confirm('Il prompt attuale verrà sostituito. Continuare?')) return;
+      if (cur && cur !== (item.raw || '').trim() && !window.confirm('Quello che hai scritto adesso verrà sostituito. Vado avanti?')) return;
       document.getElementById('prompt-input').value = item.raw || '';
       state.optimizedText = item.optimized || '';
       state.optimizedFor = item.optimized ? (item.raw || '').trim() : '';
@@ -299,7 +299,7 @@ function renderArchive() {
       renderOutputBox();
       renderReview();
       window.scrollTo(0, 0);
-      showToast('Prompt ricaricato!');
+      showToast('Prompt riaperto.');
     });
   });
   box.querySelectorAll('[data-ren-arc]').forEach(btn => {
@@ -310,7 +310,7 @@ function renderArchive() {
   });
   box.querySelectorAll('[data-del-arc]').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (!window.confirm('Eliminare questo prompt dall\'archivio? L\'operazione non si può annullare.')) return;
+      if (!window.confirm('Elimino questo prompt dall\'archivio? Poi non si può tornare indietro.')) return;
       state.archive.splice(Number(btn.dataset.delArc), 1);
       saveState();
       renderArchive();
@@ -338,7 +338,7 @@ function openSpecModal(id) {
     </div>
     <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
       <div class="rounded-xl bg-[#f4f5fc] p-2.5 border border-black/[0.07]">AA v5.1: <strong class="text-[#14151a]">${m.intelligence !== null ? m.intelligence : m.intelLabel}</strong></div>
-      <div class="rounded-xl bg-[#f4f5fc] p-2.5 border border-black/[0.07]">Alluc. Omnisc.: <strong class="text-[#a86b00]">${m.hallucinationPct !== null ? m.hallucinationPct + '%' : 'N/D'}</strong></div>
+      <div class="rounded-xl bg-[#f4f5fc] p-2.5 border border-black/[0.07]">Risposte inventate: <strong class="text-[#a86b00]">${m.hallucinationPct !== null ? m.hallucinationPct + '%' : 'N/D'}</strong></div>
       <div class="rounded-xl bg-[#f4f5fc] p-2.5 border border-black/[0.07]">Briefcase Elo: <strong class="text-[#14151a]">${m.briefcaseElo || 'N/D'}</strong></div>
       <div class="rounded-xl bg-[#f4f5fc] p-2.5 border border-black/[0.07]">Contesto: <strong class="text-[#14151a]">${escHtml(m.context)}</strong></div>
     </div>
@@ -347,7 +347,20 @@ function openSpecModal(id) {
   document.getElementById('spec-modal').classList.remove('hidden');
 }
 
+/* Il tasto Indietro del telefono torna alla schermata prima invece di uscire. leggi() fotografa la schermata, rimetti(foto) la ridisegna; restituisce la funzione da chiamare prima di cambiare schermata. */
+function tornaIndietro(leggi, rimetti) {
+  const pila = [], base = (history.state && history.state.passo) || 0;
+  addEventListener('popstate', e => { const n = ((e.state && e.state.passo) || 0) - base; if (n >= pila.length) return; const v = pila[Math.max(0, n)]; pila.length = Math.max(0, n); rimetti(v || null); });
+  return () => { pila.push(leggi()); try { history.pushState({ passo: base + pila.length }, ''); } catch { pila.pop(); } };
+}
+let _segnaScheda = null;
+const schedaOra = () => ((document.querySelector('.tab-panel:not(.hidden)') || {}).id || 'tab-dashboard').slice(4);
 function switchTab(name) {
+  if (!_segnaScheda) _segnaScheda = tornaIndietro(schedaOra, v => mostraScheda(v || 'dashboard'));
+  if (schedaOra() !== name) _segnaScheda();
+  mostraScheda(name);
+}
+function mostraScheda(name) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   document.getElementById(`tab-${name}`).classList.remove('hidden');
   document.querySelectorAll('.tab-btn').forEach(b => {
@@ -370,8 +383,8 @@ function renderPricingMeta() {
   if (!box) return;
   const src = PRICE_META.source || {};
   const priceLine = PRICE_META.loaded
-    ? `<span class="text-[#0b8a5c] font-semibold">Listino API aggiornato al ${escHtml(PRICE_META.updatedAt || '?')}</span> <span class="text-[#666a7c]">(controllo automatico giornaliero · fonte: ${escHtml(src.name || 'non indicata')})</span>`
-    : `<span class="text-[#a86b00] font-semibold">Listino incorporato nell'app</span> <span class="text-[#666a7c]">(data/prices.json non caricato: i prezzi potrebbero non essere aggiornati)</span>`;
+    ? `<span class="text-[#0b8a5c] font-semibold">Listino API aggiornato al ${escHtml(PRICE_META.updatedAt || '?')}</span> <span class="text-[#666a7c]">(controllato da solo ogni giorno · fonte: ${escHtml(src.name || 'non indicata')})</span>`
+    : `<span class="text-[#a86b00] font-semibold">Uso i prezzi salvati nell'app</span> <span class="text-[#666a7c]">(non ho caricato data/prices.json, quindi potrebbero essere vecchi)</span>`;
   const planRows = Object.keys(PLANS || {}).map(g => {
     const p = PLANS[g];
     const price = planStatusLabel(p.priceStatus);
@@ -380,13 +393,13 @@ function renderPricingMeta() {
     return `<tr class="border-t border-black/[0.07]">
       <td class="py-1.5 pr-3 font-semibold text-[#14151a] whitespace-nowrap">${escHtml(p.label)}</td>
       <td class="py-1.5 pr-3 font-mono text-[#2a2c36] whitespace-nowrap">${fmtUSD(p.priceUsd)}/mese <span class="${color(price)} text-[10px]">${price.text}</span></td>
-      <td class="py-1.5 pr-3 whitespace-nowrap"><span class="${color(mod)} text-[11px]">modelli ${mod.text}</span></td>
+      <td class="py-1.5 pr-3 whitespace-nowrap"><span class="${color(mod)} text-[11px]">elenco modelli ${mod.text}</span></td>
       <td class="py-1.5 text-[#666a7c] text-[11px]">${escHtml((p.limits && p.limits.summary) || '')}</td>
     </tr>`;
   }).join('');
   box.innerHTML = `
     <div class="text-xs">${priceLine}</div>
-    <p class="text-[11px] text-[#80849a]">I prezzi API sono ricontrollati ogni giorno da un'azione GitHub e cambiano nel file senza modificare il codice. I piani (prezzi, modelli inclusi, limiti) sono dati curati a mano con stato di verifica: "non verificato" significa che non esiste una fonte ufficiale controllata.</p>
+    <p class="text-[11px] text-[#80849a]">I prezzi API vengono ricontrollati ogni giorno in automatico (con GitHub) e si aggiornano da soli. Prezzi, modelli e limiti dei piani invece sono scritti a mano. Dove c'è "non verificato" vuol dire che non ho controllato una fonte ufficiale.</p>
     <div class="overflow-x-auto"><table class="w-full text-xs">${planRows}</table></div>`;
 }
 
@@ -416,11 +429,11 @@ function renderCalibrationList() {
   const sum = windows.map(w => {
     const k = usdPerPercent(g, w.id);
     if (!k) return `<div><span class="text-[#666a7c]">${escHtml(w.label)}:</span> <span class="text-[#80849a]">nessuna misura</span></div>`;
-    return `<div><span class="text-[#666a7c]">${escHtml(w.label)}:</span> <span class="font-mono text-[#14151a]">1% ≈ ${fmtUSD(k.mid, 4)} di costo API</span> <span class="text-[#80849a]">(${fmtUSD(k.lo, 4)}–${fmtUSD(k.hi, 4)} · ${k.n} ${k.n === 1 ? 'misura, incertezza ±40%' : 'misure'})</span></div>`;
+    return `<div><span class="text-[#666a7c]">${escHtml(w.label)}:</span> <span class="font-mono text-[#14151a]">1% ≈ ${fmtUSD(k.mid, 4)} di costo API</span> <span class="text-[#80849a]">(${fmtUSD(k.lo, 4)}–${fmtUSD(k.hi, 4)} · ${k.n} ${k.n === 1 ? 'misura, può sbagliare di ±40%' : 'misure'})</span></div>`;
   }).join('');
   document.getElementById('calib-summary').innerHTML = sum;
   const box = document.getElementById('calib-list');
-  if (!all.length) { box.innerHTML = '<div class="text-[#80849a] italic">Nessuna misura registrata.</div>'; return; }
+  if (!all.length) { box.innerHTML = '<div class="text-[#80849a] italic">Non hai ancora fatto misure.</div>'; return; }
   box.innerHTML = all.map((e, i) => {
     const m = MODELS.find(x => x.id === e.modelId);
     const w = windows.find(x => x.id === e.window);
@@ -449,7 +462,7 @@ function initCalibrationModal() {
   });
   document.getElementById('calib-use-current').addEventListener('click', () => {
     const raw = document.getElementById('prompt-input').value.trim();
-    if (!raw) { showToast('Scrivi prima un prompt nella dashboard.'); return; }
+    if (!raw) { showToast('Prima scrivi un prompt nella scheda Consiglio.'); return; }
     const m = MODELS.find(x => x.id === document.getElementById('calib-model').value);
     if (!m) return;
     const { category } = rankTop6(raw);
@@ -457,7 +470,7 @@ function initCalibrationModal() {
     const est = estimatePromptCost(m, raw, eff, category);
     document.getElementById('calib-in').value = est.inTok;
     document.getElementById('calib-out').value = est.outTok;
-    showToast('Valori precompilati con la stima: sostituiscili con i token reali se li conosci.');
+    showToast('Ho messo i numeri stimati. Se conosci quelli veri, scrivili tu.');
   });
   document.getElementById('calib-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -477,7 +490,7 @@ function initCalibrationModal() {
     ['calib-in', 'calib-out', 'calib-before', 'calib-after', 'calib-note'].forEach(id => { document.getElementById(id).value = ''; });
     renderCalibrationList();
     renderDashboard();
-    showToast(ok ? 'Misura registrata.' : 'Misura registrata solo per questa sessione (salvataggio non riuscito).');
+    showToast(ok ? 'Misura salvata.' : 'Non sono riuscito a salvarla, resta solo finché non chiudi la pagina.');
   });
 }
 
@@ -518,7 +531,7 @@ function openArchiveModal(ctx) {
   const sug = suggestArchiveName(ctx.raw);
   document.getElementById('archive-modal-title').textContent = ctx.mode === 'rename' ? 'Rinomina prompt' : 'Salva in Archivio';
   document.getElementById('archive-name-input').value = ctx.name || sug.name;
-  document.getElementById('archive-nature').textContent = '(natura: ' + sug.nature.toLowerCase() + ')';
+  document.getElementById('archive-nature').textContent = '(tipo: ' + sug.nature.toLowerCase() + ')';
   document.getElementById('archive-preview').textContent = ctx.raw;
   const optWrap = document.getElementById('archive-opt-wrap');
   const opt = ctx.mode === 'save' ? ctx.optimized : '';
@@ -543,7 +556,7 @@ function initArchiveModal() {
     const ctx = archiveModalCtx;
     if (!ctx) return;
     const name = document.getElementById('archive-name-input').value.replace(/\s+/g, ' ').trim().slice(0, 60);
-    if (!name) { const er = document.getElementById('archive-error'); er.textContent = 'Inserisci un nome.'; er.classList.remove('hidden'); return; }
+    if (!name) { const er = document.getElementById('archive-error'); er.textContent = 'Scrivi un nome.'; er.classList.remove('hidden'); return; }
     if (ctx.mode === 'rename') {
       const item = state.archive[ctx.index];
       if (item) { item.name = name; saveState(); renderArchive(); showToast('Prompt rinominato.'); }

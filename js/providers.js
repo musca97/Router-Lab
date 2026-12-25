@@ -15,36 +15,36 @@ const PROVIDERS = {
     models: ['gemini-3-flash-preview', 'gemini-helium', 'gemini-4-neon'],
     keyHint: 'Chiave Google AI Studio',
     keyOptional: true, // solo dentro Google AI Studio l'integrazione è gestita
-    note: 'Il modello "preview" può essere ritirato senza preavviso: in tal caso cambia il nome del modello qui sotto.'
+    note: 'Il modello "preview" può sparire da un giorno all\'altro. Se succede, cambia il nome del modello qui sotto.'
   },
   anthropic: {
     label: 'Anthropic (Claude)',
     defaultModel: 'claude-sonnet-5-6',
     models: ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'],
     keyHint: 'Chiave Anthropic (sk-ant-…)',
-    note: 'Usa l\'intestazione ufficiale per l\'accesso diretto dal browser: la chiave è visibile a chiunque usi questo browser.'
+    note: 'Si collega direttamente dal browser, nel modo ufficiale. Attenzione, chi usa questo browser può vedere la chiave.'
   },
   openai: {
     label: 'OpenAI',
     defaultModel: 'gpt-6-luna',
     models: ['gpt-6-luna', 'gpt-6.2-sol'],
     keyHint: 'Chiave OpenAI (sk-…)',
-    note: 'Se il modello rifiuta la richiesta, cambia nome del modello.'
+    note: 'Se il modello rifiuta la richiesta, provane un altro cambiando il nome.'
   },
   openrouter: {
     label: 'OpenRouter',
     defaultModel: '',
     modelHint: 'es. anthropic/claude-haiku-5.5',
     keyHint: 'Chiave OpenRouter (sk-or-…)',
-    note: 'Indica tu il modello (formato vendor/nome): un\'unica chiave per molti gestori.'
+    note: 'Scrivi tu il modello (nel formato vendor/nome). Con una chiave sola usi quelli di tante aziende.'
   },
   custom: {
-    label: 'Endpoint compatibile OpenAI',
+    label: 'Altro servizio tipo OpenAI',
     defaultModel: '',
-    modelHint: 'nome del modello sul tuo endpoint',
-    keyHint: 'Chiave dell\'endpoint',
+    modelHint: 'nome del modello sul tuo servizio',
+    keyHint: 'Chiave del servizio',
     needsUrl: true,
-    note: 'Per Mistral, Groq, DeepSeek, un server locale (Ollama, LM Studio) ecc. Serve un URL https (o http://localhost) che accetti richieste dal browser (CORS).'
+    note: 'Per Mistral, Groq, DeepSeek, un programma sul tuo computer (Ollama, LM Studio) e simili. Serve un indirizzo https (o http://localhost) che accetti richieste dal browser (CORS).'
   }
 };
 
@@ -106,9 +106,9 @@ function customChatUrl(base) {
 function describeFetchError(err, provider) {
   if (err && err.name === 'AbortError') return null; // gestito dal chiamante (timeout)
   if (err instanceof TypeError) {
-    return `Impossibile contattare ${providerLabel(provider)}: connessione assente oppure il provider non consente chiamate dirette dal browser (CORS). Prova un altro provider o OpenRouter.`;
+    return `Non riesco a contattare ${providerLabel(provider)}: connessione assente, oppure il servizio non accetta richieste dal browser (CORS). Prova un altro servizio o OpenRouter.`;
   }
-  return err && err.message ? err.message : 'Errore imprevisto durante la chiamata API.';
+  return err && err.message ? err.message : 'Qualcosa è andato storto con il servizio AI.';
 }
 
 function httpErrorMessage(status, provider, model) {
@@ -122,7 +122,7 @@ function httpErrorMessage(status, provider, model) {
   if (status === 429) return `HTTP 429 — limite di richieste raggiunto su ${providerLabel(provider)}: riprova tra poco.`;
   if (status >= 500) return `HTTP ${status} — ${providerLabel(provider)} ha un problema o è sovraccarico: riprova tra poco.`;
   if (status === 402) return `HTTP 402 — credito esaurito su ${providerLabel(provider)}: controlla il tuo account.`;
-  return `HTTP ${status} — verifica connessione, chiave e modello in Impostazioni API.`;
+  return `HTTP ${status} — controlla connessione, chiave e modello in Impostazioni API.`;
 }
 
 // Chiama il provider scelto e restituisce il testo della risposta (che deve essere JSON).
@@ -161,7 +161,7 @@ async function callProvider({ sysPrompt, userMsg, signal }) {
       const url = provider === 'openai' ? 'https://api.openai.com/v1/chat/completions'
         : provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions'
         : customChatUrl(state.apiCustomUrl);
-      if (!url) throw new Error('URL dell\'endpoint non valido: usa https:// (o http://localhost).');
+      if (!url) throw new Error('Indirizzo del servizio non valido, usa https:// (o http://localhost).');
       const body = { model, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userMsg }] };
       if (provider === 'openai') body.response_format = { type: 'json_object' };
       res = await fetch(url, {
@@ -252,7 +252,7 @@ function initApiModal() {
     renderOutputBox();
     renderReview();
     close();
-    showToast(ok ? `Impostazioni salvate: provider ${providerLabel(p)}.` : 'Salvate solo per questa sessione (memoria del browser non disponibile).');
+    showToast(ok ? `Impostazioni salvate. Userò ${providerLabel(p)}.` : 'Salvate solo finché non chiudi la pagina, perché il browser non le può tenere.');
   });
 
   document.getElementById('clear-api-key-btn').addEventListener('click', () => {

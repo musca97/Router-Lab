@@ -15,7 +15,7 @@ function consumptionHtml(subGroup, est) {
     const u = estimateSubscriptionUsage(subGroup, est.cost, w.id);
     if (u.status === 'calibrated') {
       const range = u.n > 1 || true ? `<span class="text-[#80849a] font-normal"> (${fmtPct(u.pctLow)}–${fmtPct(u.pctHigh)}, ${u.n} ${u.n === 1 ? 'misura' : 'misure'})</span>` : '';
-      const runs = u.runsPer100 ? ` · ~${Math.max(1, Math.round(u.runsPer100)).toLocaleString('it-IT')} prompt così = 100%` : '';
+      const runs = u.runsPer100 ? ` · ~${Math.max(1, Math.round(u.runsPer100)).toLocaleString('it-IT')} prompt così arrivi al 100%` : '';
       return `<div class="flex items-center justify-between gap-2 text-[11px]">
         <span class="text-[#666a7c]">${escHtml(w.label)}</span>
         <span class="font-mono font-bold text-[#a86b00]">${fmtPct(u.pct)}${range}<span class="text-[#80849a] font-normal">${runs}</span></span>
@@ -23,7 +23,7 @@ function consumptionHtml(subGroup, est) {
     }
     return `<div class="flex items-center justify-between gap-2 text-[11px]">
       <span class="text-[#666a7c]">${escHtml(w.label)}</span>
-      <span class="text-[#80849a]">non calibrato</span>
+      <span class="text-[#80849a]">non ancora misurato</span>
     </div>`;
   }).join('');
   const anyCal = windows.some(w => usdPerPercent(subGroup, w.id));
@@ -32,12 +32,12 @@ function consumptionHtml(subGroup, est) {
     <div class="space-y-1.5 pt-2.5 border-t border-black/[0.07]">
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span class="font-semibold text-[#2a2c36]">Consumo su ${escHtml(plan.label)} <span class="text-[#80849a] font-normal">(${fmtUSD(plan.priceUsd)}/mese · ${st.text})</span></span>
-        <button type="button" data-open-calibration="${escHtml(subGroup)}" class="text-[10.5px] font-semibold text-[#0b8a5c] hover:underline">${anyCal ? 'Gestisci calibrazione' : 'Calibra con i tuoi contatori'}</button>
+        <button type="button" data-open-calibration="${escHtml(subGroup)}" class="text-[10.5px] font-semibold text-[#0b8a5c] hover:underline">${anyCal ? 'Gestisci le misure' : 'Misuralo con i tuoi contatori'}</button>
       </div>
       ${rows}
       <p class="text-[10.5px] text-[#80849a] leading-snug">${anyCal
-        ? 'Stima basata sulle misure che hai registrato; non è un valore ufficiale del provider.'
-        : escHtml(plan.limits && plan.limits.summary ? plan.limits.summary : 'Limiti non pubblicati.') + ' Senza calibrazione non è possibile stimare la percentuale consumata.'}</p>
+        ? 'Stima fatta sulle tue misure. Non è un numero ufficiale.'
+        : escHtml(plan.limits && plan.limits.summary ? plan.limits.summary : 'Limiti non pubblicati.') + ' Finché non fai una misura non posso dirti quanta percentuale consumi.'}</p>
     </div>`;
 }
 
@@ -74,7 +74,7 @@ function isStaleOptimization(raw) {
 
 // Riga che riassume le opzioni attive, visibile anche con il pannello chiuso
 function renderOptionsSummary() {
-  const bits = [{ balanced: 'Bilanciato', savings: 'Risparmio', quality: 'Max Qualità', speed: 'Velocità' }[state.priority]];
+  const bits = [{ balanced: 'Bilanciato', savings: 'Risparmio', quality: 'Massima qualità', speed: 'Velocità' }[state.priority]];
   if (state.allowError) bits.push('basta una bozza');
   if (state.largeCtx) bits.push('documenti lunghissimi');
   if (state.excludedSubs.size) bits.push('esclusi: ' + Array.from(state.excludedSubs).join(', '));
@@ -84,8 +84,9 @@ function renderOptionsSummary() {
 // Riquadro vuoto: dice cosa manca e offre il primo passo
 function renderEmptyState(noPrompt) {
   const box = document.getElementById('empty-state');
-  box.innerHTML = `<div class="space-y-2"><p>${noPrompt
-    ? 'Scrivi la tua richiesta: qui vedrai quale modello usare e dove.'
+  box.classList.toggle('invito', !!noPrompt);
+  box.innerHTML = `${noPrompt ? '<img src="assets/manifesto.svg" alt="" width="600" height="400">' : ''}<div class="space-y-2"><p>${noPrompt
+    ? 'Tu scrivi cosa ti serve. Io ti dico quale AI usare e ti preparo la richiesta.'
     : 'Hai escluso tutti gli abbonamenti: riattivane almeno uno nelle opzioni.'}</p>
     <button type="button" id="empty-action" class="px-3 py-2 text-xs font-semibold text-[#0b8a5c] hover:underline">${noPrompt ? 'Non sai da dove partire? Guarda i modelli pronti' : 'Apri le opzioni'}</button></div>`;
   document.getElementById('empty-action').addEventListener('click', () => {
@@ -100,7 +101,7 @@ function renderEmptyState(noPrompt) {
 function renderDashboard() {
   const rawPrompt = document.getElementById('prompt-input').value;
   const rawTokens = estimateTokens(rawPrompt);
-  document.getElementById('token-badge').textContent = `${rawTokens.toLocaleString('it-IT')} tok`;
+  document.getElementById('token-badge').textContent = `${rawTokens.toLocaleString('it-IT')} token`;
 
   const hasOpt = !!state.optimizedText.trim();
   if (state.evalSource === 'optimized' && !hasOpt) state.evalSource = 'original';
@@ -110,9 +111,9 @@ function renderDashboard() {
   if (hasOpt) {
     const optTokens = estimateTokens(state.optimizedText);
     const diff = optTokens - rawTokens;
-    lenBadge.textContent = `${rawTokens} → ${optTokens} tok (${diff >= 0 ? '+' : ''}${diff})`;
+    lenBadge.textContent = `${rawTokens} → ${optTokens} token (${diff >= 0 ? '+' : ''}${diff})`;
     lenBadge.classList.remove('hidden');
-    quickEvalBtn.textContent = state.evalSource === 'optimized' ? 'Torna a Originale' : 'Valuta Ottimizzato';
+    quickEvalBtn.textContent = state.evalSource === 'optimized' ? 'Torna all\'originale' : 'Guarda il migliorato';
     quickEvalBtn.classList.remove('hidden');
   } else {
     lenBadge.classList.add('hidden');
@@ -180,8 +181,8 @@ function renderDashboard() {
 
   const evalBadge = document.getElementById('eval-source-badge');
   evalBadge.textContent = hasGeminiRanking
-    ? 'Ordinato dall\'AI (valutazione, non un benchmark)'
-    : (state.evalSource === 'optimized' && optRes ? 'Sul prompt ottimizzato' : 'Sul prompt originale');
+    ? 'In ordine secondo l\'AI (è un parere, non un test)'
+    : (state.evalSource === 'optimized' && optRes ? 'Sul prompt migliorato' : 'Sul prompt originale');
   evalBadge.className = hasGeminiRanking
     ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#8b5cf6]/20 text-[#6d3fd6] border border-[#8b5cf6]/35'
     : (state.evalSource === 'optimized' && optRes
@@ -198,7 +199,7 @@ function renderDashboard() {
       ? 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#ffca28]/15 text-[#a86b00] border border-[#ffca28]/30'
       : 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#38bdf8]/15 text-[#0369a1] border border-[#38bdf8]/30');
   document.getElementById('category-pill').textContent = categoryLabel(category);
-  document.getElementById('category-pill').title = 'Puoi correggerla sotto la casella del prompt';
+  document.getElementById('category-pill').title = 'Se è sbagliata, cambiala sotto la casella del prompt';
 
   // Popola il riepilogo del prompt originale e il confronto con l'ottimizzato
   const origSummaryEl = document.getElementById('eval-original-summary');
@@ -209,7 +210,7 @@ function renderDashboard() {
       .join('<span class="text-[#9a9eb0] mx-1.5">•</span>');
     origSummaryEl.innerHTML = `
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span class="text-[#666a7c]">Prompt originale (senza ottimizzazione):</span>
+        <span class="text-[#666a7c]">Con il prompt originale:</span>
         ${top3Text}
       </div>
       ${state.evalSource === 'optimized'
@@ -218,7 +219,7 @@ function renderDashboard() {
     const backBtn = document.getElementById('summary-back-orig-btn');
     if (backBtn) backBtn.addEventListener('click', () => switchEvalSource('original'));
   } else {
-    origSummaryEl.textContent = 'Nessun modello disponibile con i filtri attuali.';
+    origSummaryEl.textContent = 'Con le scelte di adesso non resta nessun modello.';
   }
 
   if (optRes && origRes.top6.length && optRes.top6.length) {
@@ -226,8 +227,8 @@ function renderDashboard() {
     const p1 = optRes.top6[0].model;
     compareNoteEl.classList.remove('hidden');
     compareNoteEl.innerHTML = o1.id === p1.id
-      ? `Confronto <strong>Originale vs Ottimizzato</strong>: il 1° modello resta <strong class="text-[#14151a]">${escHtml(o1.name)}</strong>.`
-      : `Confronto <strong>Originale vs Ottimizzato</strong>: il 1° modello passa da <strong class="text-[#2a2c36]">${escHtml(o1.name)}</strong> a <strong class="text-[#a86b00]">${escHtml(p1.name)}</strong>.`;
+      ? `<strong>Originale e migliorato</strong> a confronto: il primo modello resta <strong class="text-[#14151a]">${escHtml(o1.name)}</strong>.`
+      : `<strong>Originale e migliorato</strong> a confronto: il primo modello passa da <strong class="text-[#2a2c36]">${escHtml(o1.name)}</strong> a <strong class="text-[#a86b00]">${escHtml(p1.name)}</strong>.`;
   } else {
     compareNoteEl.classList.add('hidden');
     compareNoteEl.innerHTML = '';
@@ -238,7 +239,7 @@ function renderDashboard() {
   const maEl = document.getElementById('multi-agent-card');
 
   if (!top6.length) {
-    heroEl.innerHTML = `<div class="text-sm text-rose-600">Tutti gli abbonamenti sono esclusi. Riattiva almeno una casella in alto.</div>`;
+    heroEl.innerHTML = `<div class="text-sm text-rose-600">Hai escluso tutti gli abbonamenti. Riattivane almeno uno nelle opzioni.</div>`;
     listEl.innerHTML = '';
     maEl.classList.add('hidden');
     return;
@@ -253,14 +254,14 @@ function renderDashboard() {
     let lvl = gd.effort;
     // Controllo di proporzione: un task semplice non supera "medium", qualunque cosa risponda l'AI
     if (complexity.isSimple && (lvl === 'high' || lvl === 'max')) {
-      geminiNotes.push(`Effort "${lvl}" proposto dall'AI ridotto a "medium": il task è semplice.`);
+      geminiNotes.push(`L'AI proponeva il livello "${lvl}", ma il lavoro è semplice e l'ho abbassato a "medium".`);
       lvl = 'medium';
     }
     effort.level = lvl;
     effort.color = themed(EFFORT_META[lvl].color);
     effort.pct = EFFORT_META[lvl].pct;
     effort.angle = effortAngle(effort.pct);
-    effort.advice = `Effort scelto dall'AI: ${lvl}. ${gd.routingReason || ''}`.trim();
+    effort.advice = `Livello di ragionamento scelto dall'AI: ${lvl}. ${gd.routingReason || ''}`.trim();
   }
   const est = estimatePromptCost(m, promptText, effort, category);
   const envRec = recommendExecutionEnv(promptText, category, m);
@@ -272,7 +273,7 @@ function renderDashboard() {
     if (wants === 'Claude Code' && okClaude) { envRec.name = 'Claude Code'; envRec.color = themed('#e8491d'); if (gd.routingReason) envRec.why = gd.routingReason; }
     else if (wants.includes('Codex') && okCodex) { envRec.name = 'Codex (GPT-6 Luna)'; envRec.color = themed('#0b8a5c'); if (gd.routingReason) envRec.why = gd.routingReason; }
     else if (wants === 'Chat normale') { envRec.name = 'Chat normale'; envRec.color = themed('#0284c7'); if (gd.routingReason) envRec.why = gd.routingReason; }
-    else geminiNotes.push(`Ambiente "${wants}" proposto dall'AI ignorato: non eseguibile con ${m.name} e i tuoi abbonamenti.`);
+    else geminiNotes.push(`L'AI proponeva "${wants}", ma con ${m.name} e i tuoi abbonamenti non si può, quindi non ne tengo conto.`);
   }
   const subGroup = getSubscriptionGroupForPlatform(activeItem.platform);
   const accessSt = (m.accessStatus && m.accessStatus[subGroup]) || 'unverified';
@@ -297,16 +298,16 @@ function renderDashboard() {
 
     <dl class="answer-facts">
       <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3"><dt class="text-xs text-[#666a7c]">Dove</dt><dd class="font-bold text-sm mt-0.5" style="color:${envRec.color}">${escHtml(envRec.name)}</dd></div>
-      <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3"><dt class="text-xs text-[#666a7c]">Effort</dt><dd class="font-bold text-sm mt-0.5" style="color:${effort.color}">${EFFORT_IT[effort.level]} <span class="font-normal text-[#666a7c]">(${effort.level})</span></dd></div>
+      <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3"><dt class="text-xs text-[#666a7c]">Ragionamento</dt><dd class="font-bold text-sm mt-0.5" style="color:${effort.color}">${EFFORT_IT[effort.level]} <span class="font-normal text-[#666a7c]">(${effort.level})</span></dd></div>
       <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3"><dt class="text-xs text-[#666a7c]">Abbonamento</dt><dd class="font-bold text-sm mt-0.5 text-[#14151a]">${escHtml(plan ? plan.label : subGroup)}</dd></div>
     </dl>
 
     ${gd && gd.routingReason ? '' : `<p class="text-sm text-[#3d4050] leading-relaxed">${escHtml(envRec.why)}</p>`}
-    ${complexity.delicate ? `<p class="text-sm text-[#a86b00] leading-relaxed">Riguarda salute, soldi o legge: usa la risposta come orientamento e chiedi conferma a un professionista.</p>` : ''}
+    ${complexity.delicate ? `<p class="text-sm text-[#a86b00] leading-relaxed">Riguarda salute, soldi o legge: prendi la risposta come un'indicazione e chiedi conferma a un professionista.</p>` : ''}
 
     <div>
       <button type="button" id="hero-launch-btn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#14151a] hover:bg-[#2b2d38] text-sm font-semibold text-white transition-all">${escHtml(launch.label)}</button>
-      ${accessSt !== 'verified' ? `<p class="text-xs text-[#a86b00] mt-2">Controlla che ${escHtml(m.name)} compaia nel tuo piano: ${accessSt === 'partial' ? 'il dato è verificato solo in parte' : 'non ho una conferma ufficiale'}.</p>` : ''}
+      ${accessSt !== 'verified' ? `<p class="text-xs text-[#a86b00] mt-2">Controlla che ${escHtml(m.name)} compaia nel tuo piano: ${accessSt === 'partial' ? 'l\'ho controllato solo in parte' : 'non ho una conferma ufficiale'}.</p>` : ''}
     </div>
     ${gd ? `
       <div class="rounded-xl px-3.5 py-2.5 bg-[#8b5cf6]/10 border border-[#8b5cf6]/35 text-xs space-y-1">
@@ -327,7 +328,7 @@ function renderDashboard() {
     <!-- Prezzi API per 1M token & Costo/task -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3">
-        <div class="text-[10px] uppercase text-[#666a7c]">Input / 1M</div>
+        <div class="text-[10px] uppercase text-[#666a7c]">Ingresso / 1M</div>
         <div class="font-mono text-base font-bold text-[#14151a]">${fmtUSD(m.input)}</div>
       </div>
       <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3">
@@ -335,11 +336,11 @@ function renderDashboard() {
         <div class="font-mono text-base font-bold text-[#0b8a5c]">${fmtUSD(m.cache)}</div>
       </div>
       <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3">
-        <div class="text-[10px] uppercase text-[#666a7c]">Output / 1M</div>
+        <div class="text-[10px] uppercase text-[#666a7c]">Uscita / 1M</div>
         <div class="font-mono text-base font-bold text-[#a86b00]">${fmtUSD(m.output)}</div>
       </div>
       <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3">
-        <div class="text-[10px] uppercase text-[#666a7c]" title="Costo medio per task agentico lungo misurato da Artificial Analysis. Non è il costo di un tuo prompt.">Costo benchmark AA</div>
+        <div class="text-[10px] uppercase text-[#666a7c]" title="Quanto costa in media un lavoro lungo fatto in autonomia, misurato da Artificial Analysis. Non è il costo di un tuo prompt.">Costo nei test AA</div>
         <div class="font-mono text-base font-bold text-[#d9480f]">${m.costPerTask !== null ? fmtUSD(m.costPerTask) : 'N/D'}</div>
       </div>
     </div>
@@ -348,15 +349,15 @@ function renderDashboard() {
     <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3.5 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
-          <span class="text-[#666a7c]">Costo API equivalente (teorico):</span>
+          <span class="text-[#666a7c]">Quanto costerebbe con l'API (stima):</span>
           <span class="font-mono font-semibold text-[#14151a] ml-1">${est.inTok.toLocaleString('it-IT')} in / ~${est.outTok.toLocaleString('it-IT')} out</span>
-          ${est.surcharge > 1 ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-600 font-semibold" title="Oltre ${Math.round((est.tier || 0) / 1000)}K token in ingresso si applica un listino più alto${est.assumedSurcharge ? ' (ipotesi ×2: scaglione non presente nel listino)' : ''}">listino alto ×${est.surcharge}</span>` : ''}
+          ${est.surcharge > 1 ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-600 font-semibold" title="Oltre ${Math.round((est.tier || 0) / 1000)}K token in ingresso il prezzo sale${est.assumedSurcharge ? ' (ho supposto il doppio, nel listino non c\'è)' : ''}">listino alto ×${est.surcharge}</span>` : ''}
         </div>
         <div class="font-mono font-bold text-[#0b8a5c]">≈ ${fmtUSD(est.cost, 4)} <span class="text-[#80849a] font-normal text-[11px]">(${fmtUSD(est.low, 4)}–${fmtUSD(est.high, 4)})</span></div>
       </div>
-      <p class="text-[10.5px] text-[#80849a] leading-snug">Prezzo se pagassi a token via API. Con un abbonamento a prezzo fisso <strong class="text-[#3d4050]">non è quello che paghi</strong>: l'intervallo dipende dai token di ragionamento, non noti in anticipo.</p>
+      <p class="text-[10.5px] text-[#80849a] leading-snug">È quello che pagheresti a consumo, con l'API. Con un abbonamento a prezzo fisso <strong class="text-[#3d4050]">non paghi questo</strong>. La cifra balla perché non si sa prima quanto ragionerà il modello.</p>
       ${consumptionHtml(subGroup, est)}
-      ${PRICE_META.loaded ? `<p class="text-[10px] text-[#9a9eb0]">Listino API: aggiornato il ${escHtml(PRICE_META.updatedAt || '?')} · ${escHtml(PRICE_META.source && PRICE_META.source.name ? PRICE_META.source.name : 'fonte non indicata')}</p>` : `<p class="text-[10px] text-[#a86b00]">Listino incorporato nell'app (non è stato possibile caricare data/prices.json): i prezzi potrebbero non essere aggiornati.</p>`}
+      ${PRICE_META.loaded ? `<p class="text-[10px] text-[#9a9eb0]">Listino API: aggiornato il ${escHtml(PRICE_META.updatedAt || '?')} · ${escHtml(PRICE_META.source && PRICE_META.source.name ? PRICE_META.source.name : 'fonte non indicata')}</p>` : `<p class="text-[10px] text-[#a86b00]">Non sono riuscito a caricare i prezzi nuovi (data/prices.json), quindi uso quelli salvati nell'app. Potrebbero essere vecchi.</p>`}
       ${geminiNotes.length ? `<p class="text-[10.5px] text-[#a86b00] leading-snug">${geminiNotes.map(escHtml).join('<br>')}</p>` : ''}
     </div>
     </div></details>
@@ -372,7 +373,7 @@ function renderDashboard() {
   });
 
   // GAUGE
-  document.getElementById('gauge-label-badge').textContent = effort.level;
+  document.getElementById('gauge-label-badge').textContent = EFFORT_IT[effort.level];
   document.getElementById('gauge-label-badge').style.color = effort.color;
   document.getElementById('gauge-label-badge').style.backgroundColor = `${effort.color}26`;
   document.getElementById('gauge-needle').setAttribute('transform', `rotate(${effort.angle.toFixed(1)} 120 112)`);
@@ -381,7 +382,7 @@ function renderDashboard() {
   document.getElementById('gauge-score-bar').style.backgroundColor = effort.color;
 
   document.getElementById('gauge-factors').innerHTML = `
-    <div class="text-[10px] uppercase tracking-wider text-[#80849a] font-semibold pb-1 border-b border-black/[0.07]">Fattori effort</div>
+    <div class="text-[10px] uppercase tracking-wider text-[#80849a] font-semibold pb-1 border-b border-black/[0.07]">Cosa ha pesato</div>
     ${effort.factors.map(f => `
       <div class="flex items-center justify-between gap-2">
         <span class="text-[#3d4050] truncate">${escHtml(f.label)}</span>
@@ -392,11 +393,11 @@ function renderDashboard() {
 
   document.getElementById('gauge-counters').innerHTML = `
     <div class="bg-[#f4f5fc] border border-black/[0.07] rounded-xl px-2.5 py-2">
-      <div class="text-[9.5px] text-[#666a7c] uppercase">Complessità</div>
+      <div class="text-[9.5px] text-[#666a7c] uppercase">Difficoltà</div>
       <div class="font-mono font-bold text-[#14151a]">${escHtml(complexity.label)}</div>
     </div>
     <div class="bg-[#f4f5fc] border border-black/[0.07] rounded-xl px-2.5 py-2">
-      <div class="text-[9.5px] text-[#666a7c] uppercase">Alluc. Omnisc.</div>
+      <div class="text-[9.5px] text-[#666a7c] uppercase">Risposte inventate</div>
       <div class="font-mono font-bold ${m.hallucinationPct === null ? 'text-[#666a7c]' : (m.hallucinationPct <= 20 ? 'text-[#0b8a5c]' : (m.hallucinationPct >= 50 ? 'text-[#d9480f]' : 'text-[#a86b00]'))}">${m.hallucinationPct !== null ? m.hallucinationPct + '%' : 'N/D'}</div>
     </div>
     <div class="bg-[#f4f5fc] border border-black/[0.07] rounded-xl px-2.5 py-2">
@@ -404,7 +405,7 @@ function renderDashboard() {
       <div class="font-mono font-bold text-[#14151a]">${est.inTok.toLocaleString('it-IT')}/~${est.outTok.toLocaleString('it-IT')}</div>
     </div>
     <div class="bg-[#f4f5fc] border border-black/[0.07] rounded-xl px-2.5 py-2">
-      <div class="text-[9.5px] text-[#666a7c] uppercase">Speed / Tempo</div>
+      <div class="text-[9.5px] text-[#666a7c] uppercase">Velocità / tempo</div>
       <div class="font-mono font-bold text-[#0284c7]">${m.speedTokS ? m.speedTokS + ' t/s' : 'N/D'}${m.timePerTask ? ' · ' + m.timePerTask + 'm' : ''}</div>
     </div>
   `;
@@ -430,7 +431,7 @@ function renderDashboard() {
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" data-pick-model="${lm.id}" aria-pressed="${isSel}" class="font-bold text-sm text-[#14151a] truncate text-left">${escHtml(lm.name)}</button>
               <span class="text-[10.5px] px-2 py-0.5 rounded-full bg-black/[0.05] text-[#3d4050]">${escHtml(item.platform.replace(' Chat', ''))}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="color:${lEffort.color}; background:${lEffort.color}22">effort ${EFFORT_IT[lEffort.level].toLowerCase()}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="color:${lEffort.color}; background:${lEffort.color}22">ragionamento ${EFFORT_IT[lEffort.level].toLowerCase()}</span>
               ${lm.reasoningOnly ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#ffca28]/15 text-[#a86b00]">Solo Rag.</span>` : ''}
             </div>
             <div class="text-xs text-[#666a7c] mt-1">${escHtml(lm.note.split('. ')[0].replace(/\.$/, ''))}.</div>
@@ -439,7 +440,7 @@ function renderDashboard() {
 
         <div class="flex items-center gap-3 shrink-0 self-end sm:self-center">
           <div class="w-24 text-right">
-            <div class="text-xs font-bold text-[#0b8a5c]" title="${item.geminiRank ? 'Posizione assegnata dall\'AI' : 'Valutazione basata su regole e benchmark: non è una misura'}">${scoreText(item)}</div>
+            <div class="text-xs font-bold text-[#0b8a5c]" title="${item.geminiRank ? 'L\'ordine lo ha deciso l\'AI' : 'Giudizio fatto con regole e test, non è una misura precisa'}">${scoreText(item)}</div>
             <div class="w-full h-1.5 rounded-full bg-black/[0.05] overflow-hidden mt-0.5">
               <div class="h-full rounded-full bg-gradient-to-r from-[#34d399] to-[#10d990]" style="width:${item.affinity}%"></div>
             </div>
@@ -482,11 +483,11 @@ function renderDashboard() {
     maEl.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm font-bold text-[#14151a]">Orchestrazione Multi-Agente · ${escHtml(ma.group)}</h3>
-          <p class="text-[11px] text-[#666a7c]">${escHtml(ma.reason)} Ogni agente lavora su file/parti diversi per evitare conflitti.</p>
+          <h3 class="text-sm font-bold text-[#14151a]">Più agenti insieme · ${escHtml(ma.group)}</h3>
+          <p class="text-[11px] text-[#666a7c]">${escHtml(ma.reason)} Ognuno lavora su file o parti diverse, così non si pestano i piedi.</p>
         </div>
         <span class="font-mono text-xs px-2.5 py-1 rounded-full bg-[#8b5cf6]/20 text-[#6d3fd6] border border-[#8b5cf6]/35">
-          Costo API ≈ ${fmtUSD(ma.totalUsd, 3)} vs ${fmtUSD(ma.singleUsd, 3)} con un solo agente
+          Con l'API ≈ ${fmtUSD(ma.totalUsd, 3)}, con un agente solo ${fmtUSD(ma.singleUsd, 3)}
         </span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -498,7 +499,7 @@ function renderDashboard() {
                 <div class="text-sm font-bold text-[#14151a]">${escHtml(a.model)} <span class="text-[11px] font-normal text-[#666a7c]">(${escHtml(a.platform)})</span></div>
               </div>
               <div class="text-right font-mono text-[11px] shrink-0">
-                <div class="text-[#a86b00] uppercase font-bold">${escHtml(a.effort)}</div>
+                <div class="text-[#a86b00] uppercase font-bold">${escHtml(EFFORT_IT[a.effort] || a.effort)}</div>
                 <div class="text-[#666a7c]">API ≈ ${fmtUSD(a.estUsd, 3)}</div>
               </div>
             </div>
@@ -550,13 +551,13 @@ function renderOutputBox() {
   renderOutputTools();
   saveDraft();
   if (state.apiLoading) {
-    box.innerHTML = `<div role="status" class="h-full flex items-center justify-center text-sm text-[#a86b00] animate-pulse">L'AI sta elaborando il prompt... può volerci fino a un minuto.</div>`;
+    box.innerHTML = `<div role="status" class="h-full flex items-center justify-center text-sm text-[#a86b00] animate-pulse">L'AI sta riscrivendo il prompt, può volerci fino a un minuto.</div>`;
     return;
   }
   if (state.apiError) {
     box.innerHTML = `
       <div role="alert" class="rounded-xl bg-[#14151a]/5 border border-[#14151a]/30 p-4 space-y-2 text-xs text-[#c2410c]">
-        <div class="font-bold text-[#d9480f]">Non è riuscito</div>
+        <div class="font-bold text-[#d9480f]">Non ha funzionato</div>
         <p>${escHtml(state.apiError)}</p>
         <div class="flex flex-wrap gap-2 pt-1">
           <button type="button" id="retry-api-btn" class="px-3 py-1.5 rounded-lg bg-[#14151a] text-white font-semibold">Riprova</button>
@@ -578,8 +579,8 @@ function renderOutputBox() {
   if (state.needsKey) {
     box.innerHTML = `
       <div class="space-y-3 text-xs text-[#2a2c36]">
-        <p class="font-bold text-sm text-[#14151a]">Per ottimizzare qui serve una chiave API</p>
-        <p>Senza chiave puoi usare la chat che hai già: copio la tua richiesta con le istruzioni giuste per questo tipo di lavoro, tu la incolli in Claude, Gemini o ChatGPT.</p>
+        <p class="font-bold text-sm text-[#14151a]">Per migliorarlo qui serve una chiave API</p>
+        <p>Se non ce l'hai, va bene la chat che usi già. Copio la tua richiesta con le istruzioni giuste e tu la incolli in Claude, Gemini o ChatGPT.</p>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="copy-chat-btn" class="px-3 py-2 rounded-lg bg-[#14151a] text-white font-semibold">Copia per la chat</button>
           <button type="button" id="open-api-key-btn" class="px-3 py-2 rounded-lg bg-black/[0.07] text-[#14151a]">Inserisci chiave</button>
@@ -594,7 +595,7 @@ function renderOutputBox() {
 
   if (state.outputTab === 'optimized') {
     if (!state.optimizedText.trim()) {
-      box.innerHTML = `<span class="text-[#80849a]">Premi <strong class="text-[#3d4050]">Migliora il prompt</strong> per ottenere una versione più completa, adatta a questo tipo di lavoro.</span>`;
+      box.innerHTML = `<span class="text-[#80849a]">Premi <strong class="text-[#3d4050]">Migliora il prompt</strong> e qui trovi una versione più completa, adatta a quello che devi fare.</span>`;
     } else {
       const styleChanged = state.optimizedStyle && state.optimizedStyle !== settingsKey();
       const lastAi = !state.versions.length || (state.versions[state.versionIndex] || {}).ai;
@@ -625,7 +626,7 @@ function questionsHtml() {
     <div class="text-xs font-bold text-[#6d3fd6]">Rispondi per completare il prompt</div>
     ${state.questions.map((q, i) => `<label class="block text-xs text-[#2a2c36]">${escHtml(q)}
       <input type="text" data-answer="${i}" value="${escHtml(state.answers[i] || '')}" class="mt-1 w-full rounded-lg bg-white border border-black/[0.07] px-3 py-2 text-sm text-[#14151a]" /></label>`).join('')}
-    <button type="button" data-regenerate class="px-3 py-2 rounded-lg bg-[#14151a] text-white text-xs font-semibold">Rigenera con le risposte</button>
+    <button type="button" data-regenerate class="px-3 py-2 rounded-lg bg-[#14151a] text-white text-xs font-semibold">Rifallo con le risposte</button>
   </div>`;
 }
 

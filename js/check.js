@@ -1,7 +1,7 @@
 // =========================================================================
 // CONTROLLO DELLA RICHIESTA: che cosa conviene aggiungere, per tipo di lavoro (senza AI)
 // =========================================================================
-const w1 = s => new RegExp('(?<![a-z0-9])(?:' + s + ')(?![a-z0-9])');
+const w1 = s => new RegExp('(?:^|[^a-z0-9])(?:' + s + ')(?![a-z0-9])');
 const CHECK_FORMAT = w1('[0-9]{1,2}:[0-9]{1,2}|verticale|orizzontale|quadrat[ao]|formato|storia|reel');
 const CHECK_TONE = w1('ton[oi]|formale|informale|amichevole|professionale|simpatic[oa]|ironic[oa]|diretto|serio|elegante|semplice');
 const CHECK_LENGTH = w1('[0-9]+ (?:parole|righe|pagine|pagina|caratteri|punti|paragrafi)|una pagina|brevissim[oa]|breve|cort[oa]|lung[oa]|lunghezza');

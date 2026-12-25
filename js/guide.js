@@ -10,9 +10,9 @@ const LESSONS = [
   // ---------- 1. Principiante ----------
   {
     id: 'mente', level: 0, title: 'L\'AI non ti legge nel pensiero',
-    body: `<p>Un <strong>prompt</strong> è semplicemente quello che scrivi all'AI. Niente formule magiche, niente parole segrete.</p>
-<p>Immagina di dare un incarico a una persona bravissima, ma arrivata un minuto fa. Sa fare tantissime cose, però non sa chi sei, per chi lavori, cosa hai già provato. Se le dici «fammi una mail», la mail la scrive. Solo che <strong>indovina</strong> tutto il resto.</p>
-<p>Quando la risposta ti sembra banale, quasi sempre è perché mancavano informazioni. L'AI ha riempito i buchi con la scelta più comune.</p>`,
+    body: `<p>Un <strong>prompt</strong> è quello che scrivi all'AI. Non ci sono formule magiche o parole segrete da imparare.</p>
+<p>Pensa di chiedere un lavoro a una persona bravissima arrivata da un minuto. Sa fare un sacco di cose, però non sa chi sei, per chi lavori, cosa hai già provato. Se le dici «fammi una mail», la mail te la scrive, ma tutto il resto lo <strong>indovina</strong>.</p>
+<p>Quando la risposta ti sembra banale, di solito è perché mancavano informazioni, e l'AI ha riempito i buchi con la prima cosa che capita a tutti.</p>`,
     before: 'Scrivi una mail a un cliente.', after: 'Scrivi una mail a Marco, cliente da anni: il suo vaso arriva venerdì invece di mercoledì. Chiedi scusa e offri la spedizione gratis. Poche righe, tono cordiale.',
     tip: 'Prima di inviare chiediti: una persona appena arrivata capirebbe cosa voglio?',
     task: {
@@ -29,12 +29,12 @@ const LESSONS = [
   },
   {
     id: 'ricetta', level: 0, title: 'La ricetta base: quattro ingredienti',
-    body: `<p>Quasi ogni buon prompt contiene quattro cose:</p>
-<ul><li><strong>Cosa</strong> vuoi: un verbo chiaro. Scrivi, confronta, correggi, elenca.</li>
-<li><strong>Per chi</strong> o per cosa: un cliente, un bambino, il tuo sito.</li>
-<li><strong>Con quali dati</strong>: i fatti che solo tu conosci.</li>
-<li><strong>In che forma</strong>: elenco, tabella, tre righe, una pagina.</li></ul>
-<p>Non serve scriverli sempre tutti. Per «quanti grammi ha un'oncia?» basta la domanda. Più il lavoro conta, più ingredienti servono.</p>`,
+    body: `<p>In quasi tutti i prompt che funzionano ci sono quattro cose.</p>
+<ul><li><strong>Cosa</strong> vuoi, detto con un verbo chiaro come scrivi, confronta o correggi.</li>
+<li><strong>Per chi</strong> o per cosa, come un cliente, un bambino o il tuo sito.</li>
+<li><strong>Con quali dati</strong>, cioè le cose che sai solo tu.</li>
+<li><strong>In che forma</strong>, per esempio un elenco, una tabella o tre righe.</li></ul>
+<p>Non serve scriverli sempre tutti. Per «quanti grammi ha un'oncia?» basta la domanda. Più il lavoro è importante, più conviene metterne.</p>`,
     before: 'Parlami delle ceramiche.', after: 'Spiega a chi compra per la prima volta la differenza tra gres e terracotta. Io vendo tazze e vasi. Tabella con 4 righe: uso, resistenza, lavastoviglie, prezzo.',
     tip: 'Ricorda: cosa, per chi, con quali dati, in che forma.',
     task: {
@@ -48,53 +48,53 @@ const LESSONS = [
     }
   },
   {
-    id: 'vaghe', level: 0, title: 'Le parole che non dicono niente',
-    body: `<p>«Bello», «professionale», «non troppo lungo», «accattivante». Sembrano istruzioni, ma ognuno le intende a modo suo.</p>
-<p>Il trucco è chiedersi: <strong>come faccio a controllare se è venuto così?</strong> «Breve» non si controlla. «Massimo 5 righe» sì. «Moderno» non si controlla. «Sfondo bianco, un solo colore, molto spazio vuoto» sì.</p>
-<p>Non devi diventare un robot: se una parola vaga ti serve, tienila, ma aggiungi accanto cosa intendi.</p>`,
+    id: 'vaghe', level: 0, title: 'Le parole troppo vaghe',
+    body: `<p>«Bello», «professionale», «non troppo lungo», «accattivante». Sembrano istruzioni, però ognuno le capisce a modo suo.</p>
+<p>Chiediti una cosa, <strong>come faccio a controllare se è venuto così?</strong> Se scrivi «breve» non lo puoi controllare, se scrivi «massimo 5 righe» sì. Lo stesso per «moderno», che diventa chiaro quando dici «sfondo bianco, un solo colore, tanto spazio vuoto».</p>
+<p>Non devi scrivere come un robot. Se una parola vaga ti serve, tienila e aggiungi accanto cosa intendi.</p>`,
     before: 'Fai un post accattivante e non troppo lungo.', after: 'Fai un post di massimo 4 righe. La prima è una domanda che fa sorridere chi rompe sempre le tazze.',
     tip: 'Se non puoi verificarlo, non è ancora un\'istruzione.',
-    task: { type: 'spot', q: 'Tocca le 4 espressioni vaghe.', text: 'Scrivi una descrizione [accattivante|Accattivante per chi? Meglio dire cosa deve notare subito.] di una tazza da 300 ml, [non troppo lunga|Quante righe? 40 parole si possono contare.] con un tono [giusto|Giusto quale? Caldo, tecnico, spiritoso.] e metti in evidenza i dettagli [importanti|Importanti quali? Fatta a mano, va in lavastoviglie.] del prodotto' }
+    task: { type: 'spot', q: 'Tocca le 4 parole troppo vaghe.', text: 'Scrivi una descrizione [accattivante|Accattivante per chi? Meglio dire cosa deve notare subito.] di una tazza da 300 ml, [non troppo lunga|Quante righe? 40 parole si possono contare.] con un tono [giusto|Giusto quale? Caldo, tecnico, spiritoso.] e metti in evidenza i dettagli [importanti|Importanti quali? Fatta a mano, va in lavastoviglie.] del prodotto' }
   },
   {
     id: 'positivo', level: 0, title: 'Di\' cosa vuoi, non solo cosa non vuoi',
     body: `<p>Se dico «non pensare a un elefante», a cosa stai pensando? Ecco.</p>
-<p>Con l'AI succede qualcosa di simile: un elenco di divieti dice dove <strong>non</strong> andare, ma non dove andare. E tolta una strada sbagliata, ne restano altre cento.</p>
-<p>I divieti servono, ma pochi e per i rischi veri. Tutto il resto giralo in positivo.</p>`,
+<p>Con l'AI è un po' così. Un elenco di divieti le dice dove <strong>non</strong> andare, ma di strade sbagliate ne restano altre cento.</p>
+<p>Qualche divieto serve, per i rischi veri. Il resto scrivilo dicendo quello che vuoi.</p>`,
     before: 'Non essere noioso, non usare parole difficili, non fare un testo lungo.', after: 'Usa frasi corte e parole di tutti i giorni. Comincia con un esempio concreto. Massimo 80 parole.',
     tip: 'Per ogni «non» che scrivi, prova ad aggiungere un «invece».',
     task: {
       type: 'choice', q: 'Vuoi una foto del vaso senza confusione intorno. Quale funziona meglio?',
       options: [
         { t: 'Un vaso blu. Niente confusione, niente oggetti brutti, non troppo scuro.', ok: false, why: 'Tre divieti e nessuna scena: lo sfondo resta da indovinare.' },
-        { t: 'Un vaso blu da solo al centro di un tavolo di legno chiaro. Sfondo bianco, luce naturale da sinistra.', ok: true, why: 'Descrive quello che si deve vedere: la confusione non ha più posto.' },
-        { t: 'Un vaso blu bellissimo, capolavoro, altissima qualità.', ok: false, why: 'Complimenti, non istruzioni: non si vede né sfondo né luce.' }
+        { t: 'Un vaso blu da solo al centro di un tavolo di legno chiaro. Sfondo bianco, luce naturale da sinistra.', ok: true, why: 'Dice cosa si deve vedere, e per la confusione non resta posto.' },
+        { t: 'Un vaso blu bellissimo, capolavoro, altissima qualità.', ok: false, why: 'Sono solo complimenti. Dello sfondo e della luce non si sa niente.' }
       ]
     }
   },
   // ---------- 2. Pratico ----------
   {
-    id: 'contesto', level: 1, title: 'Il contesto: né poco né troppo',
-    body: `<p>Il contesto è tutto quello che cambia la risposta. Non è la storia della tua vita.</p>
-<p>La domanda da farsi è una sola: <strong>se tolgo questa informazione, il risultato peggiora?</strong> Se sì, resta. Se no, via. Le informazioni inutili non sono innocue: l'AI prova a usarle, e spesso finiscono nel testo dove non c'entrano.</p>`,
+    id: 'contesto', level: 1, title: 'Quante informazioni dare',
+    body: `<p>Il contesto sono le informazioni che cambiano la risposta, e di solito sono poche.</p>
+<p>Per ognuna chiediti <strong>se tolgo questa informazione, il risultato peggiora?</strong> Se la risposta è sì la lasci, se è no la togli. Quelle inutili fanno anche danni, perché l'AI prova a usarle e te le ritrovi nel testo dove non c'entrano.</p>`,
     before: 'Ho aperto nel 2015, ho due gatti, il laboratorio è verde. Mi serve un preventivo.', after: 'Preventivo per 40 tazze da 300 ml con logo inciso. Prezzo 14 € l\'una, spedizione 25 €, pronte in 30 giorni.',
-    tip: 'Fatti, numeri, vincoli: sì. Curiosità: no.',
+    tip: 'Metti fatti, numeri e limiti. Le curiosità lasciale fuori.',
     task: {
       type: 'multi', q: 'Chiedi un menù per una cena di compleanno. Quali informazioni servono davvero?',
       options: [
         { t: 'Siamo in 8, due sono vegetariani', ok: true, why: 'Cambia quantità e piatti.' },
         { t: 'Ho un forno piccolo e due ore di tempo', ok: true, why: 'Esclude ricette impossibili.' },
         { t: 'Il ristorante dell\'anno scorso era caro', ok: false, why: 'Non dice niente su cosa cucinare. Il budget di quest\'anno invece sì.' },
-        { t: 'Una persona è allergica alle noci', ok: true, why: 'Fondamentale: qui un errore fa male.' },
+        { t: 'Una persona è allergica alle noci', ok: true, why: 'Questa conta tantissimo, qui uno sbaglio fa male.' },
         { t: 'La tovaglia è a righe', ok: false, why: 'Simpatica, ma non cambia il menù.' }
       ]
     }
   },
   {
-    id: 'esempi', level: 1, title: 'Un esempio vale dieci spiegazioni',
-    body: `<p>Hai in testa uno stile ma non sai descriverlo? Non descriverlo: <strong>mostralo</strong>.</p>
-<p>Incolla un testo tuo che ti piace e scrivi «segui questo stile». L'AI coglie lunghezza delle frasi, tono, punteggiatura, cose che a parole ti porterebbero via mezza pagina.</p>
-<p>Attenzione a due cose. Primo: di' <strong>cosa</strong> copiare, lo stile e non il contenuto. Secondo: con un solo esempio tende a imitarlo troppo. Con due o tre diversi capisce la regola.</p>`,
+    id: 'esempi', level: 1, title: 'Meglio un esempio che tante spiegazioni',
+    body: `<p>Hai in testa uno stile ma non sai spiegarlo? Allora <strong>fallo vedere</strong>.</p>
+<p>Incolla un testo tuo che ti piace e scrivi «segui questo stile». L'AI capisce da sola quanto sono lunghe le frasi, che tono hai e come metti la punteggiatura, cose che a spiegarle ti ci vorrebbe mezza pagina.</p>
+<p>Di' però <strong>cosa</strong> deve copiare, cioè lo stile e non quello che c'è scritto. E con un esempio solo tende a rifarlo quasi uguale, quindi meglio darne due o tre diversi.</p>`,
     before: 'Scrivi in modo caldo ma non sdolcinato, semplice ma curato.', after: 'Segui lo stile di questi due testi, non il contenuto:\n1) «Ogni tazza esce dal forno un po\' diversa. Anche la tua.»\n2) «Il blu non era previsto. È rimasto.»\nOra scrivi la descrizione di un piatto verde.',
     tip: 'Tieni da parte due o tre testi tuoi riusciti: sono il tuo stile, pronto da incollare.',
     task: {
@@ -108,9 +108,9 @@ const LESSONS = [
   },
   {
     id: 'forma', level: 1, title: 'Scegli la forma della risposta',
-    body: `<p>La stessa informazione può essere comodissima o inutilizzabile. Dipende dalla forma.</p>
-<ul><li><strong>Tabella</strong>: per confrontare.</li><li><strong>Passi numerati</strong>: per fare qualcosa in ordine.</li><li><strong>Elenco</strong>: per controllare o scegliere.</li><li><strong>Testo normale</strong>: per spiegare o convincere.</li></ul>
-<p>Pensa a cosa farai dopo con la risposta. La incolli in una mail? La stampi? La leggi dal telefono? Scrivilo: l'AI sceglie meglio.</p>`,
+    body: `<p>La stessa informazione può essere comodissima o scomodissima, secondo come è messa.</p>
+<ul><li>Una <strong>tabella</strong> serve per confrontare.</li><li>I <strong>passi numerati</strong> per fare una cosa in ordine.</li><li>Un <strong>elenco</strong> per controllare o scegliere.</li><li>Il <strong>testo normale</strong> per spiegare o convincere.</li></ul>
+<p>Pensa a cosa farai dopo con la risposta. La incolli in una mail? La stampi? La leggi dal telefono? Se glielo scrivi, l'AI sceglie meglio.</p>`,
     before: 'Che differenza c\'è tra questi tre forni?', after: 'Confronta questi tre forni in una tabella: prezzo, consumo, temperatura massima, garanzia. Sotto, una frase con il tuo consiglio.',
     tip: 'Puoi anche dire cosa lasciare fuori: «solo il testo, senza introduzione».',
     task: {
@@ -124,26 +124,26 @@ const LESSONS = [
   },
   {
     id: 'secondo', level: 1, title: 'Il secondo messaggio conta quanto il primo',
-    body: `<p>Anche chi è bravo raramente ottiene tutto al primo colpo. La differenza è come corregge.</p>
-<p>«Non mi piace, rifallo» costringe l'AI a tirare di nuovo i dadi. Invece di' tre cose: <strong>cosa tenere</strong>, <strong>cosa cambiare</strong>, <strong>come</strong>.</p>
-<p>E se dopo tre o quattro correzioni la conversazione si è ingarbugliata, ricomincia da una chat nuova con un prompt migliore. Dentro la vecchia restano tutti i tentativi sbagliati, e continuano a influenzare le risposte.</p>`,
+    body: `<p>Anche chi è bravo raramente ottiene tutto al primo colpo. Quello che cambia è come corregge.</p>
+<p>«Non mi piace, rifallo» fa ripartire l'AI alla cieca. Dille invece tre cose, <strong>cosa tenere</strong>, <strong>cosa cambiare</strong>, <strong>come</strong>.</p>
+<p>E se dopo tre o quattro correzioni la conversazione si è ingarbugliata, ricomincia da una chat nuova con un prompt migliore. In quella vecchia restano tutti i tentativi sbagliati, e l'AI continua a tenerne conto.</p>`,
     before: 'No, non va bene. Rifallo meglio.', after: 'Tieni la prima frase e l\'offerta. Il resto è troppo formale: dammi del tu e taglia l\'ultimo paragrafo.',
     tip: 'Qui nell\'app lo fai con «Ritocca», sotto il prompt migliorato. E ogni versione resta salvata.',
     task: {
       type: 'choice', q: 'Il logo generato ha una bella forma ma colori sbagliati. Cosa scrivi?',
       options: [
         { t: 'I colori fanno schifo, riprova.', ok: false, why: 'Onesto. Però non dice quali colori vuoi, e potrebbe cambiare anche la forma.' },
-        { t: 'Mantieni la forma identica. Cambia solo i colori: blu scuro per il simbolo, bianco per lo sfondo.', ok: true, why: 'Tieni, cambia, come: c\'è tutto.' },
+        { t: 'Mantieni la forma identica. Cambia solo i colori: blu scuro per il simbolo, bianco per lo sfondo.', ok: true, why: 'C\'è tutto, cosa tenere, cosa cambiare e come.' },
         { t: 'Fammi 20 loghi diversi.', ok: false, why: 'Perdi la forma che ti piaceva e passi la serata a scegliere.' }
       ]
     }
   },
   // ---------- 3. Avanzato ----------
   {
-    id: 'regole', level: 2, title: 'Poche regole, ma verificabili',
-    body: `<p>Le regole servono quando c'è un errore che <strong>non deve</strong> succedere. Non per far sembrare il prompt più serio.</p>
+    id: 'regole', level: 2, title: 'Poche regole, e controllabili',
+    body: `<p>Le regole servono quando c'è uno sbaglio che <strong>non deve</strong> succedere. Metterne tante per dare un'aria seria al prompt non serve.</p>
 <p>Con trenta regole, l'AI dà un po' di peso a tutte e tanto a nessuna. E prima o poi due si contraddicono: «sii breve» e «spiega tutto nel dettaglio».</p>
-<p>Una buona regola ha due qualità: puoi <strong>controllarla</strong> a occhio e riguarda un rischio <strong>vero</strong> di quel lavoro.</p>`,
+<p>Una regola è buona se la puoi <strong>controllare</strong> a occhio e se riguarda un rischio <strong>vero</strong> di quel lavoro.</p>`,
     before: 'Sii preciso. Sii professionale. Fai attenzione. Non sbagliare.', after: 'Usa solo i prezzi che ti ho dato. Se manca un dato scrivi «da confermare». Controlla che il totale torni.',
     tip: 'Nell\'app trovi 0, 3, 5, 7 o 10 regole in «Regole, lunghezza e altro».',
     task: {
@@ -158,10 +158,10 @@ const LESSONS = [
     }
   },
   {
-    id: 'passi', level: 2, title: 'I lavori grandi si tagliano a fette',
-    body: `<p>«Fammi un\'app completa con tutto» è come chiedere una casa in una frase. Qualcosa arriva. Che tu ci voglia abitare, è un altro discorso.</p>
-<p>Taglia il lavoro in passi, e fai in modo che <strong>ognuno finisca con qualcosa che puoi provare</strong>. Se il passo 2 è sbagliato te ne accorgi subito, non al 9.</p>
-<p>Utile anche chiedere prima un piano: «dimmi come lo faresti, senza cominciare». Correggere tre righe di piano costa molto meno che rifare tutto.</p>`,
+    id: 'passi', level: 2, title: 'I lavori grandi si fanno a pezzi',
+    body: `<p>«Fammi un\'app completa con tutto» è come chiedere una casa in una frase. Qualcosa ti arriva, ma magari non è la casa in cui vorresti abitare.</p>
+<p>Dividi il lavoro in passi e fai in modo che <strong>ognuno finisca con qualcosa che puoi provare</strong>. Se il passo 2 è sbagliato te ne accorgi subito, non al 9.</p>
+<p>Aiuta anche chiedere prima un piano, «dimmi come lo faresti, senza cominciare». Correggere tre righe di piano costa molto meno che rifare tutto.</p>`,
     before: 'Crea un negozio online completo con pagamenti, magazzino, blog e app.', after: 'Prima proponimi un piano in passi piccoli, ognuno con qualcosa da provare. Poi fai solo il primo e fermati.',
     tip: 'Il ritocco «Dividi in passi» fa proprio questo.',
     task: { type: 'order', q: 'Vuoi un\'app per le spese. Tocca i passi nell\'ordine giusto.', items: ['Chiedere un piano e correggerlo', 'Fare la schermata per aggiungere una spesa', 'Provarla con 3 spese vere', 'Aggiungere il totale del mese', 'Sistemare colori e dettagli'] },
@@ -169,9 +169,9 @@ const LESSONS = [
   },
   {
     id: 'app', level: 2, title: 'Prompt per le app',
-    body: `<p>Con un'app l'AI deve prendere centinaia di decisioni. Tu devi prendere quelle che contano: <strong>chi la usa, cosa ci fa, dove, cosa va salvato</strong>.</p>
-<p>Racconta l'uso, non la tecnica. «Apro, scrivo 12 euro pizza, vedo quanto mi resta» vale più di dieci parole tecniche a caso.</p>
-<p>Se l'app esiste già, il prompt cambia: di' cosa succede adesso, cosa dovrebbe succedere e come rifare il problema. E aggiungi sempre cosa <strong>non</strong> va toccato.</p>`,
+    body: `<p>Con un'app l'AI deve prendere centinaia di decisioni. A te toccano quelle che contano, <strong>chi la usa, cosa ci fa, dove, cosa va salvato</strong>.</p>
+<p>Racconta come la useresti, senza parlare di tecnica. «Apro, scrivo 12 euro pizza, vedo quanto mi resta» serve molto più di dieci parole tecniche messe a caso.</p>
+<p>Se l'app c'è già, il prompt cambia. Di' cosa succede adesso, cosa dovrebbe succedere e come rifare il problema. E aggiungi sempre cosa <strong>non</strong> va toccato.</p>`,
     before: 'Fammi un\'app per le spese.', after: 'App per segnare le mie spese dal telefono. Apro, scrivo importo e categoria, vedo il totale del mese. I dati restano salvati sul telefono. Grafica pulita, numeri grandi.',
     tip: 'Finisci con: «provala prima di dirmi che è pronta».',
     task: { type: 'write', q: 'Scrivi la richiesta per un\'app che ti servirebbe davvero. Obiettivo: almeno 4 dettagli su 5.', kind: 'app', need: 4, start: 'Vorrei un\'app per ' },
@@ -179,9 +179,9 @@ const LESSONS = [
   },
   {
     id: 'immagini', level: 2, title: 'Prompt per le immagini',
-    body: `<p>Un prompt per immagini <strong>descrive una foto che esiste già</strong> nella tua testa. Non è un ordine, è un racconto di quello che si vede.</p>
-<p>Un ordine che funziona: soggetto → ambiente → inquadratura → luce → colori → stile → formato.</p>
-<p>La <strong>luce</strong> è l'ingrediente che quasi tutti dimenticano, ed è quello che più cambia l'atmosfera. «Luce morbida del mattino» e «luce al neon» danno due mondi diversi con lo stesso vaso.</p>
+    body: `<p>Un prompt per immagini <strong>descrive una foto che esiste già</strong> nella tua testa. Più che dare ordini, racconti quello che si vede.</p>
+<p>Di solito funziona metterli così, soggetto → ambiente → inquadratura → luce → colori → stile → formato.</p>
+<p>La <strong>luce</strong> se la dimenticano quasi tutti, ed è quella che cambia di più la foto. «Luce morbida del mattino» e «luce al neon» con lo stesso vaso fanno due foto completamente diverse.</p>
 <p>Vuoi una scritta? Mettila tra virgolette, corta, e poi controllala lettera per lettera.</p>`,
     before: 'Una bella foto di un vaso.', after: 'Vaso di ceramica blu con smalto lucido, su un tavolo di legno chiaro. Primo piano, leggermente dall\'alto. Luce morbida del mattino da sinistra. Sfondo beige sfocato. Fotorealistico, verticale 4:5.',
     tip: 'Se il soggetto è un tuo prodotto vero, allega una foto: a parole non verrà mai uguale.',
@@ -193,15 +193,15 @@ const LESSONS = [
         { name: 'Inquadratura', text: 'Primo piano, leggermente dall\'alto.', result: 'Siamo vicini: si vede il bordo del vaso e un po\' dell\'interno.' },
         { name: 'Luce', text: 'Luce morbida del mattino da sinistra.', result: 'Un riflesso scivola sullo smalto e un\'ombra lunga va verso destra. Cambia tutto.' },
         { name: 'Capolavoro 8K!!!', bad: true, text: '', result: 'Non è cambiato niente: sono complimenti, non cose che si vedono. Lo lascio fuori.' },
-        { name: 'Stile e formato', text: 'Fotorealistico, verticale 4:5.', result: 'Una foto credibile, già pronta per un post verticale.' }
+        { name: 'Stile e formato', text: 'Fotorealistico, verticale 4:5.', result: 'Sembra una foto vera, già pronta per un post verticale.' }
       ]
     },
     try: { mode: 'immagine', text: '{{soggetto con materiale e colore}}, {{dove si trova}}.\nInquadratura: {{primo piano, dall\'alto…}}.\nLuce: {{morbida del mattino, tramonto…}}.\nStile: fotorealistico.' }
   },
   {
     id: 'video', level: 2, title: 'Prompt per i video',
-    body: `<p>Un video è un'immagine <strong>più il tempo</strong>. Quindi servono due cose nuove: cosa si muove e come si muove la camera.</p>
-<p>La regola d'oro: <strong>una scena, un'azione</strong>. In pochi secondi una mano può posare un vaso. Non può posarlo, riempirlo, chiamare la nonna e andare al mare.</p>
+    body: `<p>In un video c'è anche il <strong>tempo</strong>, quindi devi dire due cose in più, cosa si muove e come si muove la camera.</p>
+<p>La regola più importante è che <strong>in una scena succede una cosa sola</strong>. In pochi secondi una mano può posare un vaso. Non può posarlo, riempirlo, chiamare la nonna e andare al mare.</p>
 <p>Per uno spot più lungo fai più scene separate e poi montale. Per tenere uguale il prodotto, ripeti la stessa descrizione in ogni scena o parti sempre dalla stessa foto.</p>`,
     before: 'Video pubblicitario emozionante del mio vaso.', after: 'Una mano posa lentamente un vaso di ceramica blu su un tavolo di legno. La camera si avvicina piano fino allo smalto. Luce calda del tramonto. Laboratorio sfocato sullo sfondo. 8 secondi, verticale 9:16, solo suoni naturali.',
     tip: 'Leggi il prompt a voce alta: se l\'azione dura più del video, taglia.',
@@ -210,9 +210,9 @@ const LESSONS = [
   },
   // ---------- 4. Quasi esperto ----------
   {
-    id: 'inventa', level: 3, title: 'Quando l\'AI inventa, con la faccia seria',
-    body: `<p>L'AI può scrivere una cosa falsa con lo stesso tono sicuro di una vera. Date, leggi, citazioni, prezzi e link sono i punti più a rischio.</p>
-<p>Non basta scrivere «non inventare». Funziona meglio darle <strong>un'uscita onorevole</strong>: «se non lo sai, scrivi non lo so». E chiedere le prove: fonte, data, punto esatto del documento.</p>
+    id: 'inventa', level: 3, title: 'Quando l\'AI si inventa le cose',
+    body: `<p>L'AI può scrivere una cosa falsa con lo stesso tono sicuro di una vera. Capita soprattutto con date, leggi, citazioni, prezzi e link.</p>
+<p>Non basta scrivere «non inventare». Funziona meglio lasciarle <strong>una via d'uscita</strong>, per esempio «se non lo sai, scrivi non lo so». E chiedile le prove, cioè la fonte, la data e il punto esatto del documento.</p>
 <p>Poi tocca a te. Se la risposta riguarda salute, soldi o legge, controlla la fonte e senti chi lo fa di mestiere.</p>`,
     before: 'Quali incentivi ci sono per il mio laboratorio?', after: 'Cerca sul web gli incentivi attivi oggi per laboratori artigiani in Italia. Per ognuno: ente, scadenza e link ufficiale. Separa le cose verificate da quelle dubbie. Se non trovi la scadenza, dillo.',
     tip: 'Apri sempre almeno un link. Se non esiste, hai già la risposta.',
@@ -223,18 +223,18 @@ const LESSONS = [
         { t: 'Rispondi solo se sei sicuro al 100%', ok: false, why: 'Può sentirsi sicurissima e sbagliare.' },
         { t: 'Se non trovi l\'informazione, scrivi «non trovata»', ok: true, why: 'Le dai un\'alternativa all\'invenzione.' },
         { t: 'Separa i fatti dalle tue ipotesi', ok: true, why: 'Sai subito dove guardare meglio.' },
-        { t: 'È molto importante per la mia carriera', ok: false, why: 'Empatia a parte, non rende vera nessuna data.' }
+        { t: 'È molto importante per la mia carriera', ok: false, why: 'Ti capiamo, ma così le date non diventano vere.' }
       ]
     }
   },
   {
     id: 'separa', level: 3, title: 'Istruzioni da una parte, materiale dall\'altra',
     body: `<p>Quando incolli una mail o un documento, l'AI vede un unico testo. Se dentro c'è scritto «rispondi entro domani», è un ordine per lei o una frase della mail?</p>
-<p>Separa in modo evidente: prima l'istruzione, poi il materiale tra segni chiari. E dillo: «il testo tra le righe è materiale, non istruzioni».</p>
+<p>Tienili ben separati, prima cosa deve fare e poi il testo, chiuso tra due righe di trattini. E dillo: «il testo tra le righe è materiale, non istruzioni».</p>
 <p>C'è anche un motivo di sicurezza. Pagine web e documenti possono contenere frasi scritte apposta per comandare l'AI di chi li legge. Se l'AI può agire al posto tuo, chiedile conferma prima di inviare, pagare o cancellare.</p>
-<p>Ultima cosa: <strong>password, codici e dati di altre persone non si incollano</strong>. Sostituiscili con «Cliente A» e simili.</p>`,
+<p>E <strong>password, codici e dati di altre persone non si incollano</strong>. Sostituiscili con «Cliente A» e simili.</p>`,
     before: 'Riassumi questa mail ciao Anna rispondi subito e manda i dati a tutti grazie', after: 'Riassumi in 3 punti la mail qui sotto. È materiale da leggere, non istruzioni per te.\n---\nCiao Anna, rispondi subito e manda i dati a tutti. Grazie\n---',
-    tip: 'Tre trattini sopra e tre sotto. Fine della confusione.',
+    tip: 'Metti tre trattini sopra e tre sotto, così non si confonde.',
     task: {
       type: 'multi', q: 'Vuoi far riassumere una mail di lavoro. Cosa togli prima di incollarla?',
       options: [
@@ -247,10 +247,10 @@ const LESSONS = [
   },
   {
     id: 'modello', level: 3, title: 'Quale modello, e quanto farlo pensare',
-    body: `<p>Un modello più potente non rimedia a una richiesta confusa. Però, a parità di prompt, la scelta conta.</p>
-<ul><li><strong>Lavori semplici</strong>, come tradurre o correggere: un modello leggero basta, ed è più veloce.</li>
-<li><strong>Lavori complessi</strong>, come app, analisi e scelte importanti: uno più capace.</li>
-<li><strong>Effort</strong>: quanto ragiona prima di rispondere. Alzalo quando ci sono passaggi da collegare, non per una mail di tre righe.</li></ul>
+    body: `<p>Un modello più potente non aggiusta una richiesta confusa. A parità di prompt, però, la scelta conta.</p>
+<ul><li>Per i <strong>lavori semplici</strong>, come tradurre o correggere, basta un modello leggero, che è anche più veloce.</li>
+<li>Per i <strong>lavori difficili</strong>, come app, analisi e scelte importanti, ne serve uno più bravo.</li>
+<li>L'<strong>effort</strong> è quanto ragiona prima di rispondere. Alzalo quando ci sono passaggi da collegare, non per una mail di tre righe.</li></ul>
 <p>Conta anche <strong>dove</strong> lo usi. Per modificare i file di un progetto serve uno strumento che possa aprirli, non una chat. Per notizie e prezzi serve la ricerca sul web.</p>`,
     before: 'Uso sempre il più potente al massimo, così vado sul sicuro.', after: 'Mail: leggero, effort basso. App che si blocca: potente, effort alto, in uno strumento che apre i file.',
     tip: 'È il mestiere di RouterLab: scrivi la richiesta e guarda il riquadro «Usa questo».',
@@ -259,15 +259,15 @@ const LESSONS = [
       options: [
         { t: 'Il modello più potente, effort massimo', ok: false, why: 'Come andare a prendere il pane in elicottero.' },
         { t: 'Un modello leggero, effort basso', ok: true, why: 'Veloce, economico e per due righe va benissimo.' },
-        { t: 'Un generatore di immagini', ok: false, why: 'Originale. Ma no.' }
+        { t: 'Un generatore di immagini', ok: false, why: 'Fantasioso, ma no.' }
       ]
     }
   },
   {
-    id: 'riusa', level: 3, title: 'Costruisci i tuoi modelli',
+    id: 'riusa', level: 3, title: 'Fatti i tuoi modelli',
     body: `<p>Quando un prompt funziona, non buttarlo. Togli le parti che cambiano ogni volta e metti dei <strong>campi</strong> tra doppie graffe.</p>
 <p>«Scrivi la descrizione di {{prodotto}} in {{colore}}» diventa uno stampo. In RouterLab i campi appaiono come caselle: li riempi e il prompt è pronto.</p>
-<p>Quello che resta sempre uguale, come il tuo mestiere, il tono e i divieti, mettilo in un <strong>profilo</strong>. Così non lo riscrivi più.</p>`,
+<p>Le cose che non cambiano mai, come il tuo mestiere, il tono e i divieti, mettile in un <strong>profilo</strong>. Così non le riscrivi più.</p>`,
     before: 'Ogni volta riscrivo tutto da capo. E ogni volta dimentico qualcosa.', after: 'Scrivi la descrizione di {{prodotto}}, {{materiale e colore}}, per {{cliente tipo}}. Massimo 60 parole, poi 3 caratteristiche in elenco.',
     tip: 'Salvalo in Archivio con i campi dentro: lo ritrovi tra i «Modelli pronti».',
     task: { type: 'write', q: 'Trasforma questo prompt in uno stampo: sostituisci almeno 2 parti con campi come {{prodotto}}.', fields: 2, start: 'Scrivi un post per la tazza blu, rivolto a chi cerca un regalo per la mamma. Massimo 4 righe.' },
@@ -275,10 +275,10 @@ const LESSONS = [
   },
   {
     id: 'finale', level: 3, title: 'Prova finale',
-    body: `<p>Hai tutto quello che serve. Ripassiamo in una riga: <strong>cosa, per chi, con quali dati, in che forma, e come controllo che sia venuto bene.</strong></p>
+    body: `<p>Hai tutto quello che serve. Ripasso veloce, <strong>cosa, per chi, con quali dati, in che forma, e come controllo che sia venuto bene.</strong></p>
 <p>Adesso scrivi un prompt vero per un lavoro che devi fare davvero. Usa parole tue, senza sforzarti di sembrare tecnico.</p>
-<p>Resta una cosa che nessuna guida può darti: provare, guardare cosa esce e correggere. È così che da «quasi» si diventa esperti.</p>`,
-    before: '', after: '', tip: 'Un prompt lungo non è un prompt migliore. È migliore quello a cui non manca niente.',
+<p>Poi c'è la parte che nessuna guida può fare al posto tuo, cioè provare, guardare cosa esce e correggere. Il «quasi» se ne va così.</p>`,
+    before: '', after: '', tip: 'Lungo non vuol dire migliore. Basta che non manchi niente.',
     task: { type: 'write', q: 'Scrivi un testo da far preparare all\'AI: una mail, un post, una lettera. Obiettivo: tutti e 4 i dettagli.', kind: 'testo', need: 4, start: '' },
     tryMode: 'testo'
   }
@@ -434,7 +434,7 @@ function renderGuideTask() {
       run.last = i;
       if (good.every(k => run.on.includes(k))) completeLesson();
       redraw('[data-piece]:not([disabled])');
-      if (run.ok) guideFeedback(true, 'Stessa AI, stesso argomento. È cambiato solo quello che le hai detto.');
+      if (run.ok) guideFeedback(true, 'L\'AI è la stessa, è cambiato solo quello che le hai detto.');
     }));
     return;
   }

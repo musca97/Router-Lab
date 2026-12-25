@@ -12,6 +12,10 @@
 - Una risposta illeggibile del fornitore non mostra più un errore in inglese; guasti (5xx) e credito esaurito hanno un messaggio proprio.
 - Telefono: la tabella dei piani in «Costi» non ha più righe altissime con una colonna strettissima.
 
+**Testi (25/12/2026, solo sul PC)**
+- Riscritte circa 300 frasi in italiano più naturale: via i nomi in inglese e le parole tecniche dove non servono.
+- La riga «Modelli pronti / Detta / Pulisci» non esce più dallo schermo mentre si detta.
+
 **Più facile**
 - Riquadro vuoto con il primo passo: «Guarda i modelli pronti» o «Apri le opzioni».
 - Dopo un errore dell'AI c'è anche «Copia per la chat». Gli avvisi lunghi restano più a lungo.

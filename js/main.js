@@ -177,7 +177,7 @@ function init() {
     });
     const saved = saveState();
     renderArchive();
-    showToast(saved ? 'Salvato in Archivio: «' + name + '»' : 'Attenzione: salvataggio non riuscito (memoria del browser piena o bloccata). L\'archivio vale solo per questa sessione.');
+    showToast(saved ? 'Salvato in Archivio: «' + name + '»' : 'Non sono riuscito a salvare, la memoria del browser è piena o bloccata. L’archivio resta solo finché non chiudi la pagina.');
   };
 
   // Listino
@@ -318,7 +318,7 @@ function init() {
     renderCostCalculator();
     renderPricingMeta();
     if (!res.plans || !res.prices) {
-      showToast('Listino/piani esterni non caricati: uso i dati incorporati.');
+      showToast('Non ho caricato i prezzi nuovi, uso quelli salvati nell’app.');
     }
   });
   renderPricingMeta();

@@ -71,9 +71,9 @@ function mergeBackup(data) {
 
 async function importBackup(file) {
   if (!file) return;
-  if (file.size > BACKUP_MAX_BYTES) { showToast('File troppo grande per essere una copia di RouterLab.'); return; }
+  if (file.size > BACKUP_MAX_BYTES) { showToast('È un file troppo grande, non può essere una copia di RouterLab.'); return; }
   let data;
-  try { data = JSON.parse(await file.text()); } catch (err) { showToast('File non leggibile: scegli quello creato con «Salva copia».'); return; }
+  try { data = JSON.parse(await file.text()); } catch (err) { showToast('Non riesco a leggere il file. Scegli quello creato con «Salva copia».'); return; }
   const before = { archive: state.archive, profiles: state.profiles, done: guideDone };
   const res = mergeBackup(data);
   if (!res) { showToast('Questo file non è una copia di RouterLab.'); return; }
@@ -88,7 +88,7 @@ async function importBackup(file) {
   renderArchive();
   renderModeControls();
   renderGuide();
-  showToast(`Ripristinati ${res.added} prompt${res.profiles ? ` e ${res.profiles} ${res.profiles === 1 ? 'profilo' : 'profili'}` : ''}${res.skipped ? `. Saltati perché doppi o non validi: ${res.skipped}` : ''}.`);
+  showToast(`Ripristinati ${res.added} prompt${res.profiles ? ` e ${res.profiles} ${res.profiles === 1 ? 'profilo' : 'profili'}` : ''}${res.skipped ? `. Saltati perché c\'erano già o erano rovinati: ${res.skipped}` : ''}.`);
 }
 
 function initArchiveTools() {

@@ -61,7 +61,7 @@ function reconcileRouting(routing, { category, availableModels, localTopIds }) {
     promote(top[0]);
     routing.executionEnv = '';
     routing.effort = '';
-    routing.routingReason = (`L'AI proponeva ${nameOf(aiPick)}, poco adatto a questo lavoro: resta ${nameOf(top[0])}. ` + (routing.routingReason || '')).trim().slice(0, 500);
+    routing.routingReason = (`L'AI proponeva ${nameOf(aiPick)}, che qui va poco bene, quindi resta ${nameOf(top[0])}. ` + (routing.routingReason || '')).trim().slice(0, 500);
   }
   if (category !== 'Architettura & Repo') return routing;
   const canCode = id => (availableModels || []).some(x => x.id === id && x.platforms.includes('Claude Code'));
@@ -70,10 +70,10 @@ function reconcileRouting(routing, { category, availableModels, localTopIds }) {
     : top.find(canCode) || ['claude-sonnet-5.6', 'claude-opus-5.6'].find(canCode);
   if (!target) return routing;
   const fixes = [];
-  if (routing.primaryModelId !== target) { promote(target); fixes.push('modello portato a ' + nameOf(target)); }
-  if (routing.executionEnv !== 'Claude Code') { routing.executionEnv = 'Claude Code'; fixes.push('ambiente impostato su Claude Code'); }
+  if (routing.primaryModelId !== target) { promote(target); fixes.push('ho messo il modello ' + nameOf(target)); }
+  if (routing.executionEnv !== 'Claude Code') { routing.executionEnv = 'Claude Code'; fixes.push('ho scelto Claude Code'); }
   if (fixes.length) {
-    routing.routingReason = ('Creare un\'app o lavorare su un progetto richiede un ambiente che opera sui file: ' + fixes.join(', ') + ' (correzione del controllo locale). ' + (routing.routingReason || '')).trim().slice(0, 500);
+    routing.routingReason = ('Per fare un\'app o lavorare su un progetto serve uno strumento che apre i file, quindi ' + fixes.join(' e ') + ' (correzione fatta dall\'app). ' + (routing.routingReason || '')).trim().slice(0, 500);
   }
   return routing;
 }
@@ -177,7 +177,7 @@ Formato di risposta:
 async function optimizeWithGemini() {
   const raw = document.getElementById('prompt-input').value.trim();
   if (!raw) {
-    showToast('Scrivi prima un prompt nella casella a sinistra.');
+    showToast('Prima scrivi la richiesta nella casella.');
     return;
   }
   if (state.apiLoading) return;
@@ -205,7 +205,7 @@ async function optimizeWithGemini() {
   const btn = document.getElementById('btn-optimize-api');
   const btnText = document.getElementById('btn-optimize-text');
   btn.disabled = true;
-  btnText.textContent = 'Analisi...';
+  btnText.textContent = 'Ci sto lavorando...';
   state.apiError = '';
   state.apiLoading = true;
   state.retryAction = optimizeWithGemini;
@@ -229,7 +229,7 @@ async function optimizeWithGemini() {
     // Risposta tardiva: se nel frattempo è partita un'altra richiesta o il prompt è cambiato, scarta
     const nowRaw = document.getElementById('prompt-input').value.trim();
     if (seq !== geminiRequestSeq || nowRaw !== raw) {
-      showToast('Il prompt è cambiato durante l\'analisi: risultato scartato.');
+      showToast('Nel frattempo hai cambiato il prompt, quindi ho buttato il risultato.');
       return;
     }
 
@@ -243,7 +243,7 @@ async function optimizeWithGemini() {
     const local = rankTop6(raw);
     reconcileRouting(clean.routing, { category: local.category, availableModels, localTopIds: local.top6.map(x => x.model.id) });
 
-    pushVersion(clean.optimizedPrompt, state.versions.length ? 'Rigenerato' : 'Migliorato', clean.changes, true);
+    pushVersion(clean.optimizedPrompt, state.versions.length ? 'Rifatto' : 'Migliorato', clean.changes, true);
     state.editingOutput = false;
     state.optimizedFor = raw;
     state.optimizedStyle = usedSettings;
@@ -256,11 +256,11 @@ async function optimizeWithGemini() {
 
     state.outputTab = 'optimized';
     syncOutputTabsUI();
-    showToast(state.questions.length ? 'Prompt ottimizzato: rispondi alle domande per completarlo.' : 'Prompt ottimizzato.');
+    showToast(state.questions.length ? 'Prompt migliorato. Rispondi alle domande per completarlo.' : 'Prompt migliorato.');
   } catch (err) {
     state.apiError = err.name === 'AbortError'
       ? `Nessuna risposta entro ${GEMINI_TIMEOUT_MS / 1000} secondi: riprova.`
-      : (err.message || 'Errore imprevisto durante la chiamata API.');
+      : (err.message || 'Qualcosa è andato storto con il servizio AI.');
   } finally {
     clearTimeout(timer);
     if (seq === geminiRequestSeq) {

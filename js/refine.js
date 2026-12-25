@@ -141,7 +141,7 @@ async function askAi(sysPrompt, userMsg) {
   try {
     return parseAiJson(await callProvider({ sysPrompt, userMsg, signal: ctrl.signal }));
   } catch (err) {
-    throw new Error(err.name === 'AbortError' ? `Nessuna risposta entro ${GEMINI_TIMEOUT_MS / 1000} secondi: riprova.` : (err.message || 'Errore imprevisto durante la chiamata API.'));
+    throw new Error(err.name === 'AbortError' ? `Nessuna risposta entro ${GEMINI_TIMEOUT_MS / 1000} secondi: riprova.` : (err.message || 'Qualcosa è andato storto con il servizio AI.'));
   } finally {
     clearTimeout(timer);
   }
@@ -160,7 +160,7 @@ async function runAiTask({ sysPrompt, userMsg, onDone, retry }) {
   try {
     const parsed = await askAi(sysPrompt, userMsg);
     if (seq !== geminiRequestSeq || document.getElementById('prompt-input').value.trim() !== raw) {
-      showToast('Il prompt è cambiato nel frattempo: risultato scartato.');
+      showToast('Nel frattempo hai cambiato il prompt, quindi ho buttato il risultato.');
       return;
     }
     onDone(parsed);
@@ -178,7 +178,7 @@ async function runAiTask({ sysPrompt, userMsg, onDone, retry }) {
 
 function parseAiJson(text) {
   const clean = String(text).replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
-  try { return JSON.parse(clean); } catch (e) { throw new Error('L\'AI ha restituito un JSON non valido: riprova.'); }
+  try { return JSON.parse(clean); } catch (e) { throw new Error('La risposta dell\'AI è arrivata rovinata: riprova.'); }
 }
 
 // ---------- Interfaccia sotto al prompt migliorato ----------

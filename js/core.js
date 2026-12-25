@@ -34,7 +34,7 @@ function matchWord(text, term) {
     const prefix = clean.endsWith('*');
     const body = (prefix ? clean.slice(0, -1) : clean).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const tail = prefix ? '' : '(?![a-zàèéìòù0-9])';
-    re = new RegExp(`(?<![a-zàèéìòù0-9])${body}${tail}`, 'i');
+    re = new RegExp(`(?:^|[^a-zàèéìòù0-9])${body}${tail}`, 'i');
     _wordRe.set(clean, re);
   }
   return re.test(text);
@@ -66,42 +66,42 @@ function computeEffort(model, promptText, category) {
   const tokens = estimateTokens(promptText);
   const task = assessTaskComplexity(promptText, category);
   const base = task.isSimple ? 28 : 46;
-  const factors = [{ label: `Base (${task.label})`, delta: base }];
+  const factors = [{ label: `Punto di partenza (${task.label})`, delta: base }];
   let score = base;
   const add = (label, delta) => { score += delta; factors.push({ label, delta }); };
 
-  if (tokens > 550) add(`Prompt lungo (${tokens} tok)`, +22);
-  else if (tokens > 160) add(`Prompt medio (${tokens} tok)`, +10);
-  if (state.largeCtx) add('Contesto >200K tok', +14);
+  if (tokens > 550) add(`Prompt lungo (${tokens} token)`, +22);
+  else if (tokens > 160) add(`Prompt medio (${tokens} token)`, +10);
+  if (state.largeCtx) add('Documenti lunghissimi (oltre 200K token)', +14);
 
-  if (!state.allowError) add(task.isSimple ? 'Errore non tollerabile (breve)' : 'Errore NON tollerabile', task.isSimple ? 6 : 15);
-  else add('Errore tollerabile', -22);
+  if (!state.allowError) add(task.isSimple ? 'Non deve sbagliare (richiesta breve)' : 'Non deve sbagliare', task.isSimple ? 6 : 15);
+  else add('Basta una bozza', -22);
 
-  if (state.priority === 'quality') add(task.isSimple ? 'Priorità: Max Qualità (nessun effetto su un task semplice)' : 'Priorità: Max Qualità', task.isSimple ? 0 : +18);
+  if (state.priority === 'quality') add(task.isSimple ? 'Priorità qualità (non cambia niente, è semplice)' : 'Priorità: massima qualità', task.isSimple ? 0 : +18);
   else if (state.priority === 'savings') add('Priorità: Risparmio', -18);
   else if (state.priority === 'speed') add('Priorità: Velocità', -20);
 
   if (task.delicate) add('Salute, soldi o legge: serve prudenza', +14);
-  if (['Scienza & Ragionamento', 'Architettura & Repo', 'Documenti & PDF', 'Automazioni'].includes(category)) add(`Categoria: ${category}`, +12);
-  else if (['Dati & JSON', 'News & Tempo Reale'].includes(category)) add(`Categoria: ${category}`, -8);
+  if (['Scienza & Ragionamento', 'Architettura & Repo', 'Documenti & PDF', 'Automazioni'].includes(category)) add(`Tipo: ${categoryLabel(category)}`, +12);
+  else if (['Dati & JSON', 'News & Tempo Reale'].includes(category)) add(`Tipo: ${categoryLabel(category)}`, -8);
 
-  if (model.reasoningOnly && score < 62) add('Vincolo Solo Ragionamento (minimo 62)', 62 - score);
+  if (model.reasoningOnly && score < 62) add('Questo modello ragiona sempre (minimo 62)', 62 - score);
   // Un task semplice non supera mai "medium"
-  if (task.isSimple && score > 64) add('Limite per task semplice', 64 - score);
+  if (task.isSimple && score > 64) add('Tetto per i lavori semplici', 64 - score);
   // "max" solo per task complessi: un task medio si ferma a "high"
-  if (task.level === 'medio' && score > 88) add('Limite per task medio', 88 - score);
+  if (task.level === 'medio' && score > 88) add('Tetto per i lavori medi', 88 - score);
   if (score > 98) add('Limite massimo', 98 - score);
   if (score < 8) add('Limite minimo', 8 - score);
 
   const level = effortLevelForScore(score);
   const color = themed(EFFORT_META[level].color);
-  let advice = 'Equilibrio ottimale tra profondità di analisi e costo in token.';
-  if (level === 'max') advice = 'Task critico o ad alta complessità: massimizza il ragionamento e verifica i fatti chiave.';
-  else if (level === 'high') advice = 'Ragionamento esteso consigliato per ridurre errori logici e omissioni.';
+  let advice = 'Così ragiona quanto serve senza sprecare token.';
+  if (level === 'max') advice = 'Lavoro delicato o difficile. Fallo ragionare al massimo e controlla i fatti importanti.';
+  else if (level === 'high') advice = 'Meglio farlo ragionare di più, così salta meno passaggi e sbaglia meno.';
   else if (level === 'low') {
     advice = model.id === 'gpt-6-luna'
-      ? 'Su GPT-6 Luna in flussi agentici è meglio evitare “low”: usa almeno medium.'
-      : 'Compito diretto: effort basso massimizza velocità e risparmio.';
+      ? 'Se GPT-6 Luna deve lavorare da solo a più passaggi, non mettere “low” ma almeno “medium”.'
+      : 'È una cosa semplice, con il livello basso fai prima e spendi meno.';
   }
   return { level, pct: score, color, angle: effortAngle(score), factors, advice };
 }
@@ -147,9 +147,9 @@ function recommendExecutionEnv(promptText, category, primaryModel) {
   const codex = why => ({ name: 'Codex (GPT-6 Luna)', color: themed('#0b8a5c'), why });
   const files = needsProjectFiles(promptText, category);
 
-  if (files && canClaudeCode) return claudeCode('Bisogna creare o modificare file: Claude Code lavora direttamente nella cartella del progetto e prova il risultato.');
-  if (category === 'Automazioni' && canClaudeCode) return claudeCode('Claude Code può creare il workflow, collegarsi a n8n e collaudarlo.');
-  if ((files || category === 'Dati & JSON') && canCodex) return codex('Script e trasformazioni di dati: Codex lavora sui file a costo minimo.');
+  if (files && canClaudeCode) return claudeCode('Ci sono file da creare o cambiare, e Claude Code lavora proprio nella cartella del progetto e prova il risultato.');
+  if (category === 'Automazioni' && canClaudeCode) return claudeCode('Claude Code può creare il workflow, collegarsi a n8n e provarlo.');
+  if ((files || category === 'Dati & JSON') && canCodex) return codex('Per script e dati da sistemare Codex lavora sui file spendendo pochissimo.');
   if (category === 'Creazione immagini & video') {
     const kind = promptKind(normalizeText(promptText), category);
     return {
@@ -169,9 +169,9 @@ function recommendExecutionEnv(promptText, category, primaryModel) {
   return {
     name: web ? 'Chat con ricerca web' : 'Chat normale',
     color: themed('#0284c7'),
-    why: files ? `${primaryModel.name} qui non può modificare i file: dovrai copiare tu il codice.`
-      : web ? 'Servono dati aggiornati: attiva la ricerca web e controlla le fonti.'
-      : `Domande, testi e ragionamento: basta ${primaryModel.name} in chat.`
+    why: files ? `${primaryModel.name} qui non può cambiare i file, quindi il codice lo copi tu.`
+      : web ? 'Servono notizie fresche, quindi accendi la ricerca sul web e controlla le fonti.'
+      : `Per domande, testi e ragionamenti basta ${primaryModel.name} in chat.`
   };
 }
 
@@ -290,16 +290,16 @@ function evaluateMultiAgent(promptText, category, primaryModel, primaryPlatform)
   let reason = '';
   if (state.multiAgentMode === 'auto' && geminiOverrides && typeof state.geminiDecision.useMultiAgent === 'boolean') {
     if (!state.geminiDecision.useMultiAgent) return null;
-    reason = state.geminiDecision.multiAgentReason || 'Suggerito da Gemini.';
+    reason = state.geminiDecision.multiAgentReason || 'Lo suggerisce Gemini.';
   } else if (state.multiAgentMode === 'auto') {
     const parallelizable = (category === 'Architettura & Repo' && task.level === 'complesso') ||
       (task.level === 'complesso' && tokens > 120) || state.largeCtx;
     if (!parallelizable) return null;
     reason = category === 'Architettura & Repo'
-      ? 'Task multi-file: un orchestratore divide il lavoro e un secondo agente modifica file/moduli diversi.'
-      : 'Task lungo e complesso: conviene dividere il lavoro in parti indipendenti.';
+      ? 'Ci sono tanti file, quindi un agente divide il lavoro e un altro si occupa di una parte dei file.'
+      : 'È un lavoro lungo e difficile, conviene dividerlo in parti che non dipendono l\'una dall\'altra.';
   } else {
-    reason = 'Multi-agente forzato manualmente.';
+    reason = 'Hai scelto tu di usare più agenti.';
   }
 
   const subPrice = SUB_PRICES_USD[group] || 0;
@@ -313,11 +313,11 @@ function evaluateMultiAgent(promptText, category, primaryModel, primaryPlatform)
   };
 
   if (group === 'Claude') {
-    addAgent('Orchestratore & Review', 'claude-opus-5.6', 'Claude Code', 'high', 1);
-    addAgent('Sub-Agent Edit & Test', 'claude-sonnet-5.6', 'Claude Code', 'medium', 0.6);
+    addAgent('Dirige e ricontrolla', 'claude-opus-5.6', 'Claude Code', 'high', 1);
+    addAgent('Aiutante: modifica e prova', 'claude-sonnet-5.6', 'Claude Code', 'medium', 0.6);
   } else if (group === 'ChatGPT / Codex') {
-    addAgent('Planner & Architettura', 'gpt-6.2-sol', 'ChatGPT Chat', 'high', 1);
-    addAgent('Sub-Agent Script & Test', 'gpt-6-luna', 'Codex', 'medium', 0.6);
+    addAgent('Fa il piano', 'gpt-6.2-sol', 'ChatGPT Chat', 'high', 1);
+    addAgent('Aiutante: script e prove', 'gpt-6-luna', 'Codex', 'medium', 0.6);
   }
 
   // Un solo agente non è "multi-agente"

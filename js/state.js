@@ -238,11 +238,11 @@ function updateApiStatusUI() {
   if (dot) dot.className = managed ? 'w-2 h-2 rounded-full bg-[#10d990]' : (hasKey ? 'w-2 h-2 rounded-full bg-[#ffca28]' : 'w-2 h-2 rounded-full bg-rose-400');
   if (lbl) lbl.textContent = 'API: ' + name;
   if (mini) {
-    mini.textContent = managed ? 'API gestita' : (hasKey ? 'Chiave personale' : 'Senza chiave');
+    mini.textContent = managed ? 'Ci pensa Google' : (hasKey ? 'Con la tua chiave' : 'Senza chiave');
     mini.className = managed || hasKey ? 'font-mono text-[#0b8a5c]' : 'font-mono text-[#d9480f]';
   }
   if (txt) {
-    txt.textContent = name + (model ? ' · ' + model : '') + ' — ' +
-      (managed ? "integrazione gestita dall'ambiente Google" : (hasKey ? 'chiave personale (localStorage)' : 'chiave mancante'));
+    txt.textContent = name + (model ? ' · ' + model : '') + ': ' +
+      (managed ? "ci pensa Google AI Studio" : (hasKey ? 'con la tua chiave (salvata nel browser)' : 'manca la chiave'));
   }
 }
