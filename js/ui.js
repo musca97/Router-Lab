@@ -5,6 +5,16 @@ function syncOutputTabsUI() {
       ? 'out-tab-btn px-2.5 py-1 rounded-full bg-[#14151a] text-white font-semibold transition-all'
       : 'out-tab-btn px-2.5 py-1 rounded-full text-[#666a7c] hover:text-[#14151a] transition-all';
   });
+  markChoice('.out-tab-btn', b => b.dataset.outTab === state.outputTab);
+}
+
+// Segna per i lettori di schermo il pulsante scelto in un gruppo
+function markChoice(selector, isOn, attr = 'aria-pressed') {
+  document.querySelectorAll(selector).forEach(b => {
+    if (attr === 'aria-pressed') b.setAttribute(attr, String(!!isOn(b)));
+    else if (isOn(b)) b.setAttribute(attr, 'page');
+    else b.removeAttribute(attr);
+  });
 }
 
 function switchEvalSource(src) {
@@ -61,12 +71,15 @@ function renderPricing() {
     </tr>
   `).join('');
 
+  if (!items.length) tbody.innerHTML = '<tr><td colspan="8" class="py-6 px-4 text-sm text-[#666a7c]">Nessun modello con questi filtri: scegli «Tutti» o togli «Solo Ragionamento».</td></tr>';
+
   tbody.querySelectorAll('[data-spec]').forEach(btn => {
     btn.addEventListener('click', () => openSpecModal(btn.dataset.spec));
   });
 
   document.querySelectorAll('.sort-th').forEach(th => {
     const sp = th.querySelector('.sort-indicator');
+    th.setAttribute('aria-sort', th.dataset.sort !== state.sortKey ? 'none' : state.sortDir === 'asc' ? 'ascending' : 'descending');
     if (th.dataset.sort === state.sortKey) {
       sp.textContent = state.sortDir === 'asc' ? '↑' : '↓';
       sp.className = 'sort-indicator text-[#0b8a5c]';
@@ -199,6 +212,7 @@ function handleQuizAnswer(btn) {
   fb.className = `rounded-xl p-3 text-xs border ${ok ? 'bg-[#10d990]/10 border-[#10d990]/35 text-[#047857]' : 'bg-rose-500/10 border-rose-500/35 text-rose-700'}`;
   fb.innerHTML = `<strong>${ok ? 'Esatto!' : 'Risposta: ' + escHtml(state.quizCurrent.correct) + '.'}</strong> ${escHtml(state.quizCurrent.explanation)}`;
   fb.classList.remove('hidden');
+  document.getElementById('quiz-next-btn').focus({ preventScroll: true }); // le risposte sono ora disattivate
   updateQuizHeader();
   saveState();
 }
@@ -223,7 +237,7 @@ function renderArchive() {
       <div class="text-xs text-[#2a2c36] whitespace-pre-wrap max-h-28 overflow-y-auto leading-relaxed">${escHtml(text)}</div>
     </div>`;
   box.innerHTML = items.map(({ entry: a, realIdx }) => `
-    <div class="rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3.5 space-y-2.5">
+    <div class="arc-item rounded-xl bg-[#f4f5fc] border border-black/[0.07] p-3.5 space-y-2.5">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0">
           <div class="text-sm font-bold text-[#14151a] truncate" title="Nome assegnato">${escHtml(a.name || suggestArchiveName(a.raw).name)}</div>
@@ -279,9 +293,12 @@ function renderArchive() {
       state.selectedModelId = null;
       state.needsKey = false;
       state.apiError = '';
+      forgetCleared();
       switchTab('dashboard');
       renderDashboard();
       renderOutputBox();
+      renderReview();
+      window.scrollTo(0, 0);
       showToast('Prompt ricaricato!');
     });
   });
@@ -297,6 +314,8 @@ function renderArchive() {
       state.archive.splice(Number(btn.dataset.delArc), 1);
       saveState();
       renderArchive();
+      const next = box.querySelector(`[data-del-arc="${btn.dataset.delArc}"]`) || box.querySelector('[data-del-arc]');
+      if (next) next.focus({ preventScroll: true });
       showToast('Prompt eliminato dall\'archivio.');
     });
   });
@@ -336,6 +355,7 @@ function switchTab(name) {
       ? 'tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-[#14151a] text-white shadow-sm'
       : 'tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-[#666a7c] hover:text-[#14151a]';
   });
+  markChoice('.tab-btn', b => b.dataset.tab === name, 'aria-current');
 }
 
 // =========================================================================

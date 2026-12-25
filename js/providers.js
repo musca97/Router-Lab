@@ -120,6 +120,8 @@ function httpErrorMessage(status, provider, model) {
   if (status === 404) return `HTTP 404 — modello "${model}" non trovato su ${providerLabel(provider)}: cambia il nome del modello in Impostazioni API.`;
   if (status === 400) return `HTTP 400 — richiesta rifiutata da ${providerLabel(provider)} (spesso nome del modello errato o non supportato).`;
   if (status === 429) return `HTTP 429 — limite di richieste raggiunto su ${providerLabel(provider)}: riprova tra poco.`;
+  if (status >= 500) return `HTTP ${status} — ${providerLabel(provider)} ha un problema o è sovraccarico: riprova tra poco.`;
+  if (status === 402) return `HTTP 402 — credito esaurito su ${providerLabel(provider)}: controlla il tuo account.`;
   return `HTTP ${status} — verifica connessione, chiave e modello in Impostazioni API.`;
 }
 
@@ -175,7 +177,11 @@ async function callProvider({ sysPrompt, userMsg, signal }) {
   }
 
   if (!res.ok) throw new Error(httpErrorMessage(res.status, provider, model));
-  const data = await res.json();
+  let data;
+  try { data = await res.json(); } catch (err) {
+    if (err && err.name === 'AbortError') throw err;
+    throw new Error(`Risposta non leggibile da ${providerLabel(provider)}: riprova${provider === 'custom' ? ' o controlla l\'URL in Impostazioni API' : ''}.`);
+  }
   let text = '';
   if (provider === 'gemini') text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
   else if (provider === 'anthropic') text = (Array.isArray(data?.content) ? data.content.filter(b => b && b.type === 'text').map(b => b.text).join('') : '');
@@ -244,6 +250,7 @@ function initApiModal() {
     state.needsKey = false;
     updateApiStatusUI();
     renderOutputBox();
+    renderReview();
     close();
     showToast(ok ? `Impostazioni salvate: provider ${providerLabel(p)}.` : 'Salvate solo per questa sessione (memoria del browser non disponibile).');
   });
@@ -259,6 +266,7 @@ function initApiModal() {
     saveApiSettings();
     fillApiModal();
     updateApiStatusUI();
+    renderReview();
     showToast('Chiave rimossa.');
   });
 }

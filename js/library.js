@@ -164,6 +164,8 @@ function initLibrary() {
     const mode = e.target.closest('[data-lib-mode]');
     if (tab) { libraryTab = tab.dataset.libTab; renderLibrary(); }
     if (mode) { libraryMode = mode.dataset.libMode; renderLibrary(); }
+    // le pillole vengono ridisegnate: il fuoco resta su quella scelta
+    if (tab || mode) document.querySelector(tab ? `[data-lib-tab="${libraryTab}"]` : `[data-lib-mode="${libraryMode}"]`).focus();
   });
 }
 
@@ -208,7 +210,7 @@ function saveDraft() {
     localStorage.setItem(DRAFT_KEY, JSON.stringify({
       raw, mode: state.mode, modeOptions: state.modeOptions, profileId: state.profileId, optimizedFor: state.optimizedFor,
       optimizedStyle: state.optimizedStyle, questions: state.questions, verifyChecklist: state.verifyChecklist,
-      versions: state.versions, versionIndex: state.versionIndex
+      versions: state.versions, versionIndex: state.versionIndex, categoryOverride: state.categoryOverride
     }));
   } catch (err) { /* memoria piena: la bozza è solo una comodità */ }
 }
@@ -220,8 +222,11 @@ function sanitizeDraft(d) {
   const versions = (Array.isArray(d.versions) ? d.versions : []).filter(v => v && typeof v.text === 'string' && v.text.trim()).slice(-VERSIONS_MAX)
     .map(v => ({ text: v.text.slice(0, 20000), label: str(v.label, 40), notes: list(v.notes), ai: v.ai === true }));
   const mode = sanitizeMode(d.mode);
+  const o = d.categoryOverride;
+  const categoryOverride = o && CATEGORIES.includes(o.category) && typeof o.prompt === 'string'
+    ? { category: o.category, prompt: o.prompt.slice(0, 20000), by: o.by === 'ai' ? 'ai' : 'user' } : null;
   return {
-    raw: d.raw.slice(0, 20000), mode, modeOptions: sanitizeModeOptions(mode, d.modeOptions), profileId: str(d.profileId, 40),
+    categoryOverride, raw: d.raw.slice(0, 20000), mode, modeOptions: sanitizeModeOptions(mode, d.modeOptions), profileId: str(d.profileId, 40),
     optimizedFor: str(d.optimizedFor, 20000), optimizedStyle: str(d.optimizedStyle, 2000), questions: list(d.questions).slice(0, 5),
     verifyChecklist: list(d.verifyChecklist), versions,
     versionIndex: Math.min(Math.max(0, Number.isInteger(d.versionIndex) ? d.versionIndex : 0), Math.max(0, versions.length - 1))
@@ -235,6 +240,7 @@ function restoreDraft() {
   document.getElementById('prompt-input').value = d.raw;
   state.mode = d.mode;
   state.modeOptions = d.modeOptions;
+  state.categoryOverride = d.categoryOverride;
   state.profileId = state.profiles.some(p => p.id === d.profileId) ? d.profileId : '';
   if (d.versions.length) {
     Object.assign(state, { versions: d.versions, versionIndex: d.versionIndex, optimizedFor: d.optimizedFor, optimizedStyle: d.optimizedStyle, questions: d.questions, verifyChecklist: d.verifyChecklist });

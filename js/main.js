@@ -7,6 +7,12 @@ function init() {
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
+  // Ai lettori di schermo va detto quale scelta è attiva, non solo col colore
+  markChoice('.tab-btn', b => b.dataset.tab === 'dashboard', 'aria-current');
+  markChoice('.priority-btn', b => b.dataset.priority === state.priority);
+  markChoice('.filter-btn', b => b.dataset.platform === state.platformFilter);
+  markChoice('.metric-btn', b => b.dataset.metric === state.chartMetric);
+  syncOutputTabsUI();
 
   // Sincronizza checkbox esclusioni da localStorage
   document.querySelectorAll('.exclude-sub-chk').forEach(chk => {
@@ -32,6 +38,7 @@ function init() {
           ? 'priority-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#14151a] text-white transition-all'
           : 'priority-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0f1fa] text-[#666a7c] hover:text-[#14151a] border border-black/[0.07] transition-all';
       });
+      markChoice('.priority-btn', b => b === btn);
       renderDashboard();
     });
   });
@@ -59,14 +66,18 @@ function init() {
     if (state.categoryOverride && !isSamePrompt(state.categoryOverride.prompt, now)) state.categoryOverride = null;
     if (state.optimizedText && !isSamePrompt(state.optimizedFor, now)) resetOptimization();
     state.needsKey = false;
+    state.apiError = ''; // l'errore riguardava il testo di prima
     renderDashboard();
     renderOutputBox();
+    renderReview(); // avvisa se il controllo riguarda la richiesta di prima
   });
   // Pulisci si può annullare finché non si scrive altro
   let cleared = null;
   const clearBtn = document.getElementById('clear-prompt-btn');
   const setCleared = snap => { cleared = snap; clearBtn.textContent = snap ? 'Annulla pulizia' : 'Pulisci'; };
   document.getElementById('prompt-input').addEventListener('input', () => { if (cleared) setCleared(null); });
+  // chi carica un testo senza passare dalla tastiera (archivio) fa cadere l'annullamento
+  forgetCleared = () => setCleared(null);
   clearBtn.addEventListener('click', () => {
     const input = document.getElementById('prompt-input');
     if (cleared) {
@@ -100,9 +111,12 @@ function init() {
   });
 
   document.getElementById('copy-output-btn').addEventListener('click', () => {
-    const txt = currentPromptText();
-    if (!txt) { showToast('Niente da copiare.'); return; }
-    showToast(copyTextFallback(txt) ? 'Copiato negli appunti!' : 'Copia non riuscita.');
+    // si copia quello che si vede nel riquadro; senza versione migliorata, la richiesta
+    const improved = state.optimizedText.trim();
+    const txt = shownPromptText();
+    if (!txt) { showToast('Niente da copiare: scrivi prima la richiesta.'); return; }
+    showToast(!copyTextFallback(txt) ? 'Copia non riuscita: seleziona il testo e copialo a mano.'
+      : improved ? 'Copiato negli appunti!' : 'Copiata la tua richiesta, non ancora migliorata.');
   });
 
   document.getElementById('category-select').addEventListener('change', e => {
@@ -111,6 +125,7 @@ function init() {
     state.selectedModelId = null;
     state.geminiDecision = null;
     renderDashboard();
+    saveDraft();
   });
   document.getElementById('toggle-controls-btn').addEventListener('click', e => {
     const hidden = document.getElementById('controls-panel').classList.toggle('collapsed');
@@ -169,6 +184,7 @@ function init() {
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.platformFilter = btn.dataset.platform;
+      markChoice('.filter-btn', b => b === btn);
       document.querySelectorAll('.filter-btn').forEach(b => {
         b.className = b === btn
           ? 'filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#14151a] text-white transition-all'
@@ -184,6 +200,9 @@ function init() {
   });
 
   document.querySelectorAll('.sort-th').forEach(th => {
+    // le intestazioni ordinabili si usano anche da tastiera
+    th.tabIndex = 0;
+    th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); th.click(); } });
     th.addEventListener('click', () => {
       const k = th.dataset.sort;
       if (state.sortKey === k) state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
@@ -195,6 +214,7 @@ function init() {
   document.querySelectorAll('.metric-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.chartMetric = btn.dataset.metric;
+      markChoice('.metric-btn', b => b === btn);
       document.querySelectorAll('.metric-btn').forEach(b => {
         b.className = b === btn
           ? 'metric-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#14151a] text-white'
@@ -209,9 +229,12 @@ function init() {
   });
 
   // Flashcard
-  document.getElementById('flashcard-wrapper').addEventListener('click', () => {
+  const card = document.getElementById('flashcard-wrapper');
+  card.addEventListener('click', () => {
     document.getElementById('flashcard-inner').classList.toggle('rotate-y-180');
   });
+  // lo spazio è già gestito più sotto, qui basta Invio
+  card.addEventListener('keydown', e => { if (e.key === 'Enter') card.click(); });
   document.getElementById('fc-prev').addEventListener('click', () => {
     state.fcIndex = (state.fcIndex - 1 + state.fcOrder.length) % state.fcOrder.length;
     renderFlashcard();
@@ -245,12 +268,16 @@ function init() {
     a.download = 'routerlab-copia.json';
     a.click();
     URL.revokeObjectURL(url);
+    showToast('Copia salvata: la trovi tra i file scaricati (routerlab-copia.json).');
   });
+  let disarm = 0;
   document.getElementById('clear-archive-btn').addEventListener('click', (e) => {
+    if (!state.archive.length) { showToast('L\'archivio è già vuoto.'); return; }
+    clearTimeout(disarm);
     if (!state.clearArchiveArmed) {
       state.clearArchiveArmed = true;
       e.target.textContent = 'Conferma svuota';
-      setTimeout(() => { state.clearArchiveArmed = false; e.target.textContent = 'Svuota'; }, 3000);
+      disarm = setTimeout(() => { state.clearArchiveArmed = false; e.target.textContent = 'Svuota'; }, 3000);
       return;
     }
     state.archive = [];
@@ -267,12 +294,11 @@ function init() {
 
   initApiModal();
   initThemeToggle();
+  initModalFocus();
 
   // Scorciatoie tastiera flashcard
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !(e.target && e.target.tagName === 'SELECT')) {
-      ['spec-modal', 'api-modal', 'calib-modal', 'archive-modal', 'library-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
-    }
+    if (e.key === 'Escape') MODAL_IDS.forEach(id => document.getElementById(id).classList.add('hidden'));
     if (document.getElementById('tab-study').classList.contains('hidden')) return;
     // Non intercettare tastiera mentre l'utente scrive o usa un pulsante/campo
     const tag = (e.target && e.target.tagName) || '';
@@ -307,6 +333,43 @@ function init() {
 }
 
 window.addEventListener('DOMContentLoaded', init);
+
+let forgetCleared = () => {};
+
+// Finestre sopra la pagina: Tab resta dentro e alla chiusura il fuoco torna dov'era
+const MODAL_IDS = ['spec-modal', 'api-modal', 'calib-modal', 'archive-modal', 'library-modal'];
+function initModalFocus() {
+  let outside = null;
+  document.addEventListener('focusin', e => {
+    if (!MODAL_IDS.some(id => document.getElementById(id).contains(e.target))) outside = e.target;
+  });
+  MODAL_IDS.forEach(id => {
+    const modal = document.getElementById(id);
+    let open = false;
+    let back = null;
+    new MutationObserver(() => {
+      const now = !modal.classList.contains('hidden');
+      if (now === open) return;
+      open = now;
+      if (now) {
+        back = outside;
+        if (!modal.contains(document.activeElement)) { const first = modal.querySelector('button'); if (first) first.focus(); }
+      } else if (back && back.isConnected && (document.activeElement === document.body || modal.contains(document.activeElement))) back.focus();
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const modal = MODAL_IDS.map(id => document.getElementById(id)).find(m => !m.classList.contains('hidden'));
+    if (!modal) return;
+    const list = Array.from(modal.querySelectorAll('button, input, select, textarea, a[href]')).filter(el => !el.disabled && el.offsetParent);
+    if (!list.length) return;
+    const first = list[0];
+    const last = list[list.length - 1];
+    const inside = modal.contains(document.activeElement);
+    if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+  });
+}
 
 function resetOptimization() {
   state.optimizedText = '';

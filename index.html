@@ -38,7 +38,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="assets/app.css?v=20261223p" />
+  <link rel="stylesheet" href="assets/app.css?v=20261225a" />
 </head>
 <body class="min-h-screen flex flex-col font-sans text-[#14151a] selection:bg-[#14151a]/5 selection:text-[#14151a]">
 
@@ -117,6 +117,7 @@
 
           <textarea
             id="prompt-input"
+            aria-label="La tua richiesta"
             rows="6"
             placeholder="Scrivi o incolla qui il tuo prompt...&#10;&#10;Es. Crea un'app per gestire le spese di casa"
             class="flex-1 w-full min-h-[150px] rounded-xl bg-[#f4f5fc] border border-black/[0.07] focus:border-[#14151a] focus:ring-1 focus:ring-[#14151a]/20 outline-none p-3.5 text-sm text-[#14151a] placeholder-zinc-400 resize-y leading-relaxed"
@@ -248,7 +249,7 @@
             </label>
             <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#f0f1fa] border border-black/[0.07]">
               <span class="text-[11px] text-[#666a7c] pl-1">Più agenti:</span>
-              <select id="multi-agent-select" class="bg-transparent text-xs font-semibold text-[#14151a] outline-none pr-1 cursor-pointer">
+              <select id="multi-agent-select" aria-label="Più agenti" class="bg-transparent text-xs font-semibold text-[#14151a] outline-none pr-1 cursor-pointer">
                 <option value="auto" class="bg-white">Auto</option>
                 <option value="on" class="bg-white">Sempre</option>
                 <option value="off" class="bg-white">Mai</option>
@@ -504,7 +505,7 @@
             <span id="flashcard-counter" class="font-mono text-xs px-2.5 py-1 rounded-full bg-[#f4f5fc] border border-black/[0.07] text-[#3d4050]">1 / 12</span>
           </div>
 
-          <div class="perspective-1000 h-72 cursor-pointer select-none" id="flashcard-wrapper">
+          <div class="perspective-1000 h-72 cursor-pointer select-none" id="flashcard-wrapper" tabindex="0" role="button" aria-label="Gira la carta">
             <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
               <div class="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-br from-white to-[#eef0ff] border border-black/[0.07] p-6 flex flex-col items-center justify-center text-center gap-3">
                 <span id="fc-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#ffca28]/15 text-[#a86b00] border border-[#ffca28]/30">Solo Ragionamento</span>
@@ -564,7 +565,7 @@
             <span id="quiz-type-badge" class="inline-block text-[10.5px] font-semibold px-2 py-0.5 rounded bg-black/[0.07] text-[#2a2c36]">Domanda</span>
             <p id="quiz-question" class="text-sm sm:text-base font-semibold text-[#14151a] leading-relaxed"></p>
             <div id="quiz-options" class="grid grid-cols-1 gap-2"></div>
-            <div id="quiz-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed border"></div>
+            <div id="quiz-feedback" role="status" class="hidden rounded-xl p-3 text-xs leading-relaxed border"></div>
           </div>
 
           <div class="flex items-center justify-between">
@@ -584,7 +585,7 @@
             <p class="text-[11px] text-[#666a7c]">Riapri i prompt salvati. «Salva copia» crea un file con archivio e profili, da ripristinare anche su un altro dispositivo.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="archive-search" type="search" placeholder="Cerca nell'archivio..." class="rounded-full bg-[#f4f5fc] border border-black/[0.07] px-3.5 py-1.5 text-xs text-[#14151a] outline-none focus:border-[#14151a]" />
+            <input id="archive-search" type="search" aria-label="Cerca nell'archivio" placeholder="Cerca nell'archivio..." class="rounded-full bg-[#f4f5fc] border border-black/[0.07] px-3.5 py-1.5 text-xs text-[#14151a] outline-none focus:border-[#14151a]" />
             <button id="export-json-btn" type="button" class="px-3 py-1.5 rounded-full bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-xs font-medium text-[#2a2c36]">Salva copia</button>
             <button id="import-json-btn" type="button" class="px-3 py-1.5 rounded-full bg-[#f0f1fa] hover:bg-[#e3e6f8] border border-black/[0.07] text-xs font-medium text-[#2a2c36]">Ripristina</button>
             <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" aria-label="File da ripristinare" />
@@ -603,14 +604,14 @@
   </footer>
 
   <!-- ==================== MODALE SCHEDA TECNICA MODELLO ==================== -->
-  <div id="spec-modal" class="hidden fixed inset-0 z-50 bg-[#1b1d33]/45 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="spec-modal" class="hidden fixed inset-0 z-50 bg-[#1b1d33]/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="spec-name">
     <div class="card max-w-lg w-full p-5 space-y-4 shadow-2xl border-black/10">
       <div class="flex items-start justify-between gap-2">
         <div>
           <div id="spec-vendor" class="text-[11px] font-semibold uppercase tracking-wider text-[#0b8a5c]"></div>
           <h3 id="spec-name" class="text-xl font-extrabold text-[#14151a]"></h3>
         </div>
-        <button id="close-spec-modal" type="button" class="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-[#3d4050] flex items-center justify-center">✕</button>
+        <button id="close-spec-modal" type="button" aria-label="Chiudi" class="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-[#3d4050] flex items-center justify-center">✕</button>
       </div>
       <div id="spec-body" class="space-y-3 text-xs text-[#3d4050] leading-relaxed"></div>
     </div>
@@ -717,19 +718,19 @@
         </div>
         <div>
           <label for="calib-in" class="block text-[#666a7c] mb-1">Token in ingresso</label>
-          <input id="calib-in" type="number" min="0" step="100" inputmode="numeric" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+          <input id="calib-in" type="number" min="0" step="1" inputmode="numeric" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
         </div>
         <div>
           <label for="calib-out" class="block text-[#666a7c] mb-1">Token in uscita</label>
-          <input id="calib-out" type="number" min="0" step="100" inputmode="numeric" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+          <input id="calib-out" type="number" min="0" step="1" inputmode="numeric" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
         </div>
         <div>
           <label for="calib-before" class="block text-[#666a7c] mb-1">Contatore prima (%)</label>
-          <input id="calib-before" type="number" min="0" max="100" step="0.1" inputmode="decimal" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+          <input id="calib-before" type="number" min="0" max="100" step="any" inputmode="decimal" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
         </div>
         <div>
           <label for="calib-after" class="block text-[#666a7c] mb-1">Contatore dopo (%)</label>
-          <input id="calib-after" type="number" min="0" max="100" step="0.1" inputmode="decimal" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
+          <input id="calib-after" type="number" min="0" max="100" step="any" inputmode="decimal" class="w-full rounded-xl bg-[#f4f5fc] border border-black/[0.07] px-3 py-2 font-mono text-[#14151a] outline-none" />
         </div>
         <div class="col-span-2 sm:col-span-4">
           <label for="calib-note" class="block text-[#666a7c] mb-1">Nota (facoltativa)</label>
@@ -750,23 +751,23 @@
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#f0f1fa] border border-[#14151a]/30 text-xs font-medium text-[#14151a] shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2"></div>
 
 
-  <script src="js/data.js?v=20261223p"></script>
-  <script src="js/state.js?v=20261223p"></script>
-  <script src="js/intent.js?v=20261223p"></script>
-  <script src="js/modes.js?v=20261223p"></script>
-  <script src="js/check.js?v=20261223p"></script>
-  <script src="js/promptstyle.js?v=20261223p"></script>
-  <script src="js/core.js?v=20261223p"></script>
-  <script src="js/consumption.js?v=20261223p"></script>
-  <script src="js/library.js?v=20261223p"></script>
-  <script src="js/refine.js?v=20261223p"></script>
-  <script src="js/guide.js?v=20261223p"></script>
-  <script src="js/review.js?v=20261223p"></script>
-  <script src="js/archive.js?v=20261223p"></script>
-  <script src="js/render.js?v=20261223p"></script>
-  <script src="js/providers.js?v=20261223p"></script>
-  <script src="js/gemini.js?v=20261223p"></script>
-  <script src="js/ui.js?v=20261223p"></script>
-  <script src="js/main.js?v=20261223p"></script>
+  <script src="js/data.js?v=20261225a"></script>
+  <script src="js/state.js?v=20261225a"></script>
+  <script src="js/intent.js?v=20261225a"></script>
+  <script src="js/modes.js?v=20261225a"></script>
+  <script src="js/check.js?v=20261225a"></script>
+  <script src="js/promptstyle.js?v=20261225a"></script>
+  <script src="js/core.js?v=20261225a"></script>
+  <script src="js/consumption.js?v=20261225a"></script>
+  <script src="js/library.js?v=20261225a"></script>
+  <script src="js/refine.js?v=20261225a"></script>
+  <script src="js/guide.js?v=20261225a"></script>
+  <script src="js/review.js?v=20261225a"></script>
+  <script src="js/archive.js?v=20261225a"></script>
+  <script src="js/render.js?v=20261225a"></script>
+  <script src="js/providers.js?v=20261225a"></script>
+  <script src="js/gemini.js?v=20261225a"></script>
+  <script src="js/ui.js?v=20261225a"></script>
+  <script src="js/main.js?v=20261225a"></script>
 </body>
 </html>

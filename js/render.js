@@ -62,6 +62,16 @@ function launchTarget(platform, envName) {
   return { label: `Copia e apri ${site[0]}`, url: site[1], toast: `Copiato: incollalo in ${site[0]}.` };
 }
 
+// Testo mostrato nel riquadro "Prompt migliorato" (quello che "Copia" e "Condividi" portano via)
+function shownPromptText() {
+  return state.optimizedText.trim() ? state.optimizedText : currentPromptText();
+}
+
+// La richiesta è stata ritoccata dopo il miglioramento: va detto, altrimenti si usa il testo vecchio senza saperlo
+function isStaleOptimization(raw) {
+  return !!state.optimizedText.trim() && !!state.optimizedFor && state.optimizedFor !== String(raw || '').trim();
+}
+
 // Riga che riassume le opzioni attive, visibile anche con il pannello chiuso
 function renderOptionsSummary() {
   const bits = [{ balanced: 'Bilanciato', savings: 'Risparmio', quality: 'Max Qualità', speed: 'Velocità' }[state.priority]];
@@ -69,6 +79,22 @@ function renderOptionsSummary() {
   if (state.largeCtx) bits.push('documenti lunghissimi');
   if (state.excludedSubs.size) bits.push('esclusi: ' + Array.from(state.excludedSubs).join(', '));
   document.getElementById('options-summary').textContent = '· ' + bits.join(' · ');
+}
+
+// Riquadro vuoto: dice cosa manca e offre il primo passo
+function renderEmptyState(noPrompt) {
+  const box = document.getElementById('empty-state');
+  box.innerHTML = `<div class="space-y-2"><p>${noPrompt
+    ? 'Scrivi la tua richiesta: qui vedrai quale modello usare e dove.'
+    : 'Hai escluso tutti gli abbonamenti: riattivane almeno uno nelle opzioni.'}</p>
+    <button type="button" id="empty-action" class="px-3 py-2 text-xs font-semibold text-[#0b8a5c] hover:underline">${noPrompt ? 'Non sai da dove partire? Guarda i modelli pronti' : 'Apri le opzioni'}</button></div>`;
+  document.getElementById('empty-action').addEventListener('click', () => {
+    if (noPrompt) { openLibrary('templates'); return; }
+    const toggle = document.getElementById('toggle-controls-btn');
+    if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+    toggle.scrollIntoView({ block: 'start' });
+    toggle.focus({ preventScroll: true });
+  });
 }
 
 function renderDashboard() {
@@ -98,6 +124,8 @@ function renderDashboard() {
   origBtn.className = state.evalSource === 'original'
     ? 'px-2.5 py-1 rounded-full bg-[#14151a] text-white font-semibold transition-all'
     : 'px-2.5 py-1 rounded-full text-[#666a7c] hover:text-[#14151a] transition-all';
+  origBtn.setAttribute('aria-pressed', String(state.evalSource === 'original'));
+  optBtn.setAttribute('aria-pressed', String(state.evalSource === 'optimized'));
   optBtn.className = state.evalSource === 'optimized'
     ? 'px-2.5 py-1 rounded-full bg-[#14151a] text-white font-semibold transition-all'
     : (hasOpt ? 'px-2.5 py-1 rounded-full text-[#3d4050] hover:text-[#14151a] transition-all' : 'px-2.5 py-1 rounded-full text-[#9a9eb0] cursor-not-allowed transition-all');
@@ -116,9 +144,7 @@ function renderDashboard() {
   document.getElementById('output-card').classList.toggle('hidden', empty);
   renderOptionsSummary();
   if (empty) {
-    document.getElementById('empty-state').textContent = noPrompt
-      ? 'Scrivi la tua richiesta: qui vedrai quale modello usare e dove.'
-      : 'Hai escluso tutti gli abbonamenti: riattivane almeno uno nelle opzioni.';
+    renderEmptyState(noPrompt);
     document.getElementById('output-meta').textContent = '';
     ['hero-model-card', 'top6-unified-list', 'multi-agent-card'].forEach(id => { document.getElementById(id).innerHTML = ''; });
     return;
@@ -402,7 +428,7 @@ function renderDashboard() {
           <span class="font-mono text-xs font-extrabold w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${idx === 0 ? 'bg-[#14151a] text-white' : 'bg-black/[0.05] text-[#3d4050]'}">${idx + 1}°</span>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-bold text-sm text-[#14151a] truncate">${escHtml(lm.name)}</span>
+              <button type="button" data-pick-model="${lm.id}" aria-pressed="${isSel}" class="font-bold text-sm text-[#14151a] truncate text-left">${escHtml(lm.name)}</button>
               <span class="text-[10.5px] px-2 py-0.5 rounded-full bg-black/[0.05] text-[#3d4050]">${escHtml(item.platform.replace(' Chat', ''))}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="color:${lEffort.color}; background:${lEffort.color}22">effort ${EFFORT_IT[lEffort.level].toLowerCase()}</span>
               ${lm.reasoningOnly ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#ffca28]/15 text-[#a86b00]">Solo Rag.</span>` : ''}
@@ -418,20 +444,28 @@ function renderDashboard() {
               <div class="h-full rounded-full bg-gradient-to-r from-[#34d399] to-[#10d990]" style="width:${item.affinity}%"></div>
             </div>
           </div>
-          <button type="button" data-inspect-list="${lm.id}" class="w-7 h-7 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-xs font-serif italic text-[#2a2c36] flex items-center justify-center shrink-0" title="Scheda tecnica">i</button>
+          <button type="button" data-inspect-list="${lm.id}" class="w-7 h-7 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-xs font-serif italic text-[#2a2c36] flex items-center justify-center shrink-0" title="Scheda tecnica" aria-label="Scheda tecnica di ${escHtml(lm.name)}">i</button>
         </div>
       </div>
     `;
   }).join('') + (top6.length > 3 ? `<button type="button" id="show-all-models" class="text-xs font-semibold text-[#0b8a5c] hover:underline px-1">${state.showAllModels ? 'Mostra solo i primi 3' : 'Mostra tutti e ' + top6.length}</button>` : '');
   const moreBtn = document.getElementById('show-all-models');
-  if (moreBtn) moreBtn.addEventListener('click', () => { state.showAllModels = !state.showAllModels; renderDashboard(); });
+  if (moreBtn) moreBtn.addEventListener('click', () => {
+    state.showAllModels = !state.showAllModels;
+    renderDashboard();
+    const again = document.getElementById('show-all-models');
+    if (again) again.focus({ preventScroll: true });
+  });
 
   listEl.querySelectorAll('[data-select-model]').forEach(row => {
     row.addEventListener('click', (e) => {
       if (e.target.closest('[data-inspect-list]')) return;
       state.selectedModelId = row.dataset.selectModel;
       state.selectedFor = document.getElementById('prompt-input').value;
+      const fromKeyboard = !!e.target.closest('[data-pick-model]');
       renderDashboard();
+      const again = fromKeyboard && listEl.querySelector(`[data-pick-model="${row.dataset.selectModel}"]`);
+      if (again) again.focus({ preventScroll: true });
     });
   });
   listEl.querySelectorAll('[data-inspect-list]').forEach(btn => {
@@ -504,25 +538,34 @@ function renderUnderstanding(res, noPrompt) {
   box.classList.toggle('needs-answer', low);
 }
 
+// Senza chiave o dopo un errore: le istruzioni da incollare in una chat
+function copyForChat() {
+  const raw = document.getElementById('prompt-input').value.trim();
+  const ok = raw && copyTextFallback(buildChatInstructions(raw, collectExtras().map(x => `- ${x.label}: ${x.val}`).join('\n')));
+  showToast(ok ? 'Copiato: incollalo nella tua chat.' : 'Copia non riuscita.');
+}
+
 function renderOutputBox() {
   const box = document.getElementById('output-box');
   renderOutputTools();
   saveDraft();
   if (state.apiLoading) {
-    box.innerHTML = `<div class="h-full flex items-center justify-center text-sm text-[#a86b00] animate-pulse">L'AI sta elaborando il prompt...</div>`;
+    box.innerHTML = `<div role="status" class="h-full flex items-center justify-center text-sm text-[#a86b00] animate-pulse">L'AI sta elaborando il prompt... può volerci fino a un minuto.</div>`;
     return;
   }
   if (state.apiError) {
     box.innerHTML = `
-      <div class="rounded-xl bg-[#14151a]/5 border border-[#14151a]/30 p-4 space-y-2 text-xs text-[#c2410c]">
-        <div class="font-bold text-[#d9480f]">Errore API</div>
+      <div role="alert" class="rounded-xl bg-[#14151a]/5 border border-[#14151a]/30 p-4 space-y-2 text-xs text-[#c2410c]">
+        <div class="font-bold text-[#d9480f]">Non è riuscito</div>
         <p>${escHtml(state.apiError)}</p>
         <div class="flex flex-wrap gap-2 pt-1">
           <button type="button" id="retry-api-btn" class="px-3 py-1.5 rounded-lg bg-[#14151a] text-white font-semibold">Riprova</button>
           <button type="button" id="open-api-err-btn" class="px-3 py-1.5 rounded-lg bg-black/[0.07] text-[#14151a]">Impostazioni API</button>
           ${state.optimizedText ? '<button type="button" id="dismiss-api-err-btn" class="px-3 py-1.5 rounded-lg bg-black/[0.07] text-[#14151a]">Torna al prompt</button>' : ''}
+          <button type="button" id="err-copy-chat-btn" class="px-3 py-1.5 rounded-lg bg-black/[0.07] text-[#14151a]">Copia per la chat</button>
         </div>
       </div>`;
+    document.getElementById('err-copy-chat-btn').addEventListener('click', copyForChat);
     const rb = document.getElementById('retry-api-btn');
     if (rb) rb.addEventListener('click', () => (state.retryAction || optimizeWithGemini)());
     const db = document.getElementById('dismiss-api-err-btn');
@@ -542,11 +585,7 @@ function renderOutputBox() {
           <button type="button" id="open-api-key-btn" class="px-3 py-2 rounded-lg bg-black/[0.07] text-[#14151a]">Inserisci chiave</button>
         </div>
       </div>`;
-    document.getElementById('copy-chat-btn').addEventListener('click', () => {
-      const raw = document.getElementById('prompt-input').value.trim();
-      const ok = raw && copyTextFallback(buildChatInstructions(raw, collectExtras().map(x => `- ${x.label}: ${x.val}`).join('\n')));
-      showToast(ok ? 'Copiato: incollalo nella tua chat.' : 'Copia non riuscita.');
-    });
+    document.getElementById('copy-chat-btn').addEventListener('click', copyForChat);
     document.getElementById('open-api-key-btn').addEventListener('click', openApiModal);
     return;
   }
@@ -560,17 +599,19 @@ function renderOutputBox() {
       const styleChanged = state.optimizedStyle && state.optimizedStyle !== settingsKey();
       const lastAi = !state.versions.length || (state.versions[state.versionIndex] || {}).ai;
       const warn = !styleChanged && state.optimizedStyle && lastAi ? rulesWarning(state.optimizedText, state.promptStyle) : '';
-      box.innerHTML = (warn ? `<p class="mb-3 text-xs font-semibold text-[#a86b00]">${escHtml(warn)}</p>` : '') + (styleChanged ? '<p class="mb-3 text-xs font-semibold text-[#a86b00]">Hai cambiato le impostazioni: premi di nuovo “Migliora il prompt” per applicarle.</p>' : '') + `<div class="whitespace-pre-wrap">${escHtml(state.optimizedText)}</div>`;
+      const stale = isStaleOptimization(document.getElementById('prompt-input').value)
+        ? '<p class="mb-3 text-xs font-semibold text-[#a86b00]">Hai cambiato la richiesta: questo prompt è di prima. Premi di nuovo “Migliora il prompt”.</p>' : '';
+      box.innerHTML = stale + (warn ? `<p class="mb-3 text-xs font-semibold text-[#a86b00]">${escHtml(warn)}</p>` : '') + (styleChanged ? '<p class="mb-3 text-xs font-semibold text-[#a86b00]">Hai cambiato le impostazioni: premi di nuovo “Migliora il prompt” per applicarle.</p>' : '') + `<div class="whitespace-pre-wrap">${escHtml(state.optimizedText)}</div>`;
     }
   } else if (state.outputTab === 'diff') {
     if (!state.optimizedText.trim()) {
-      box.innerHTML = `<span class="text-[#80849a]">Nessuna modifica ancora.</span>`;
+      box.innerHTML = `<span class="text-[#80849a]">Qui vedrai cosa cambia, dopo «Migliora il prompt».</span>`;
     } else {
       box.innerHTML = (state.diffNotes.length ? `<ul class="space-y-1 list-disc pl-4 text-xs text-[#2a2c36] mb-3">${state.diffNotes.map(n => `<li>${escHtml(n)}</li>`).join('')}</ul>` : '') + diffHtml();
     }
   } else {
     if (!state.verifyChecklist.length) {
-      box.innerHTML = `<span class="text-[#80849a]">Nessuna checklist generata ancora.</span>`;
+      box.innerHTML = `<span class="text-[#80849a]">Qui compariranno le cose da controllare nella risposta, dopo «Migliora il prompt».</span>`;
     } else {
       box.innerHTML = `<ul class="space-y-2 text-xs text-[#2a2c36]">${state.verifyChecklist.map(c => `<li class="flex items-start gap-2"><span class="text-[#0b8a5c]">✓</span><span>${escHtml(c)}</span></li>`).join('')}</ul>`;
     }

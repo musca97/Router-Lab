@@ -121,6 +121,26 @@ html.dark select option,html.dark select optgroup{background-color:#1a1b1f;color
   #output-card > div:first-child > div:first-child { flex-wrap: wrap; }
   .answer-facts > :last-child:nth-child(3) { grid-column: 1 / -1; }
 }
+/* Archivio lungo: le voci fuori schermo non vengono calcolate */
+.arc-item { content-visibility: auto; contain-intrinsic-size: auto 190px; }
+
+/* Con il dito: area di tocco più grande dei testi piccoli, senza cambiarne l'aspetto */
+@media (pointer: coarse) {
+  #open-api-modal-btn, #open-library-btn, #dictate-btn, #clear-prompt-btn, #toggle-style-btn, #show-all-models,
+  [data-open-calibration], [data-add-detail], [data-copy-arc], .out-tab-btn { position: relative; }
+  #open-api-modal-btn::after, #open-library-btn::after, #dictate-btn::after, #clear-prompt-btn::after,
+  #toggle-style-btn::after, #show-all-models::after, [data-open-calibration]::after, [data-copy-arc]::after { content: ''; position: absolute; inset: -12px -5px; }
+  [data-add-detail]::after, .out-tab-btn::after { content: ''; position: absolute; inset: -6px 0; }
+  .cost-details > summary { padding: 8px 0; }
+}
+
+/* Telefono: nella tabella dei piani i limiti vanno a capo sotto il nome, non in una colonna strettissima */
+@media (max-width: 639px) {
+  #pricing-meta tr { display: flex; flex-wrap: wrap; column-gap: 0.75rem; padding: 0.375rem 0; }
+  #pricing-meta td { padding: 0.125rem 0; }
+  #pricing-meta td:last-child { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

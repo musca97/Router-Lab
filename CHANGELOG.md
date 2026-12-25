@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.3 — non ancora pubblicata
+
+**Corretto**
+- Calibrazione consumo: il modulo rifiutava i numeri di token non multipli di 100, anche quelli compilati con «Precompila».
+- «Copia» e «Condividi» sotto «Prompt migliorato» portavano via il testo originale, non quello mostrato, se la richiesta era stata ritoccata. Ora c'è anche l'avviso «questo prompt è di prima».
+- «Annulla pulizia» non sovrascrive più un prompt ricaricato dall'Archivio.
+- La categoria corretta a mano resta anche dopo aver ricaricato la pagina.
+- Esc chiude anche le finestre quando il fuoco è su un menu a tendina (Impostazioni API si apre proprio lì).
+- Il vecchio errore dell'AI sparisce quando si cambia la richiesta; il controllo della risposta avvisa subito se è superato.
+- Una risposta illeggibile del fornitore non mostra più un errore in inglese; guasti (5xx) e credito esaurito hanno un messaggio proprio.
+- Telefono: la tabella dei piani in «Costi» non ha più righe altissime con una colonna strettissima.
+
+**Più facile**
+- Riquadro vuoto con il primo passo: «Guarda i modelli pronti» o «Apri le opzioni».
+- Dopo un errore dell'AI c'è anche «Copia per la chat». Gli avvisi lunghi restano più a lungo.
+- Tastiera: finestre con il fuoco che resta dentro e torna dov'era; scelta del modello, carta e colonne ordinabili si usano senza mouse.
+- Lettori di schermo: nomi ai campi e ai pulsanti senza testo, scelta attiva annunciata, esito del quiz letto.
+- Con il dito le scritte piccole hanno un'area di tocco più grande (l'aspetto non cambia).
+- Messaggi per Costi senza risultati, Archivio già vuoto, copia di sicurezza salvata.
+
+**Velocità**
+- Archivio lungo: le voci fuori schermo non vengono calcolate (con 500 prompt da circa mezzo secondo a pochi centesimi).
+
 ## 2.2 — 2026-12-23
 
 **Nuovo**

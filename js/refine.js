@@ -226,7 +226,13 @@ function renderOutputTools() {
       </div>` : ''}
     </div>`;
   bar.querySelectorAll('[data-tweak]').forEach(b => b.addEventListener('click', () => { const t = TWEAKS[Number(b.dataset.tweak)]; applyTweak(t.name, t.ask); }));
-  bar.querySelectorAll('[data-version]').forEach(b => b.addEventListener('click', () => goToVersion(Number(b.dataset.version))));
+  bar.querySelectorAll('[data-version]').forEach((b, side) => b.addEventListener('click', () => {
+    goToVersion(Number(b.dataset.version));
+    // la barra è ridisegnata: il fuoco resta sulla stessa freccia (o sull'altra, se è in fondo)
+    const arrows = bar.querySelectorAll('[data-version]');
+    const next = arrows[side] && !arrows[side].disabled ? arrows[side] : arrows[1 - side];
+    if (next) next.focus({ preventScroll: true });
+  }));
   const custom = () => {
     const v = document.getElementById('tweak-input').value.trim();
     if (!v) { showToast('Scrivi cosa vuoi cambiare.'); return; }
@@ -262,7 +268,7 @@ function initRefine() {
     renderOutputBox();
   });
   document.getElementById('share-output-btn').addEventListener('click', () => {
-    navigator.share({ text: currentPromptText() }).catch(err => { if (err.name !== 'AbortError') showToast('Condivisione non riuscita: usa Copia.'); });
+    navigator.share({ text: shownPromptText() }).catch(err => { if (err.name !== 'AbortError') showToast('Condivisione non riuscita: usa Copia.'); });
   });
 }
 

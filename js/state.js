@@ -95,6 +95,11 @@ function estimateTokens(text) {
   return Math.max(1, Math.round(t.length / 3.8));
 }
 
+// Un avviso lungo resta di più: il tempo di leggerlo
+function toastDuration(msg) {
+  return Math.min(8000, Math.max(2400, String(msg || '').length * 65));
+}
+
 function showToast(msg) {
   const el = document.getElementById('toast');
   if (!el) return;
@@ -103,7 +108,7 @@ function showToast(msg) {
   clearTimeout(el._timer);
   el._timer = setTimeout(() => {
     el.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
-  }, 2400);
+  }, toastDuration(msg));
 }
 
 function copyTextFallback(text) {
