@@ -596,6 +596,7 @@
             <button id="clear-archive-btn" type="button" class="px-3 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-medium text-rose-600">Svuota</button>
           </div>
         </div>
+        <div id="conto-posto"></div>
         <div id="archive-filters" class="flex flex-wrap gap-1.5"></div>
         <div id="archive-list" class="space-y-2.5"></div>
       </div>
@@ -773,6 +774,6 @@
   <script src="js/gemini.js?v=20261225d"></script>
   <script src="js/ui.js?v=20261225d"></script>
   <script src="js/main.js?v=20261225d"></script>
-<script>/* prezzi e prova gratuita stanno nella suite, solo online */if(/github\.io$/.test(location.hostname)||window.PROVA_CASSA)['prezzi','piu'].forEach(function(f){var s=document.createElement('script');s.src='/lab/comune/'+f+'.js';s.async=false;s.dataset.app='RouterLab';s.dataset.chiavi='';document.head.append(s)})</script>
+<script>/* prezzi, prova gratuita e account stanno nella suite, solo online */if(/github\.io$/.test(location.hostname)||window.PROVA_CASSA)['prezzi','piu','conto','conto-lab','info'].forEach(function(f){var s=document.createElement('script');s.src='/lab/comune/'+f+'.js';s.async=false;s.dataset.app='RouterLab';s.dataset.chiavi='';document.head.append(s);if(f==='conto-lab')s.onload=function(){var r=ContoLab.riquadro();if(r)document.getElementById('conto-posto').append(r)}})</script>
 </body>
 </html>
